@@ -1,0 +1,36 @@
+# Reference and sequencing data (large, reproducible from scripts)
+reference/
+data/
+results/
+*.fa
+*.fa.gz
+*.fna
+*.fasta
+*.gtf
+*.gtf.gz
+*.gff
+*.gff3
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.bam
+*.bai
+*.sam
+*.cram
+*.vcf
+*.vcf.gz
+
+# Aligner/quantifier indexes
+*.amb
+*.ann
+*.bwt
+*.pac
+*.sa
+*.fai
+*.2bit
+index/
+
+# HPC job output
+slurm-*.out
+*.err
