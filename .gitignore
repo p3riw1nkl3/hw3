@@ -1,5 +1,6 @@
 # Reference and sequencing data (large, reproducible from scripts)
 reference/
+sequence/
 data/
 results/
 *.fa
