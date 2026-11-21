@@ -1,6 +1,6 @@
 # Reference and sequencing data (large, reproducible from scripts)
 reference/
-sequence/
+fastq/
 data/
 results/
 *.fa
