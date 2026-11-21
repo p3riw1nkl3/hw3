@@ -1,0 +1,25 @@
+Assuming unrestricted shared filesystem usage.
+
+SNAKEMAKE
+=========
+  Date: 2026-11-21 20:49:18
+  Workflow ID: 8d31af1c-f65f-403b-a83b-d8bf10943666
+  Platform: Linux-6.12.118-ql-generic-14-26-x86_64-with-glibc2.39
+  Host: node-24
+  User: emzd0613
+  Snakemake version: 9.24.0
+  Python version: 3.13.18 | packaged by conda-forge | (main, Oct 26 2026, 11:38:18) [GCC 15.3.0]
+  Command: /scratch/lustre/home/emzd0613/miniconda3/envs/snakemake313/bin/snakemake --use-conda --cores 8 --resources mem_mb=32000 --keep-going --rerun-incomplete
+  Snakefile: /scratch/lustre/home/emzd0613/hw3/Snakefile
+  Base directory: /scratch/lustre/home/emzd0613/hw3
+  Run directory: /scratch/lustre/home/emzd0613/hw3
+  Working directory: /scratch/lustre/home/emzd0613/hw3
+  Config file(s): ['config/config.yaml']
+  Config MD5: 426f14219582901c7f6048822a54df85
+
+Building DAG of jobs...
+Your conda installation is not configured to use strict channel priorities. This is however important for having robust and correct environments (for details, see https://conda-forge.org/docs/user/tipsandtricks.html). Please consider to configure strict priorities by executing 'conda config --set channel_priority strict'.
+LockException:
+Error: Directory cannot be locked. Please make sure that no other Snakemake process is trying to create the same files in the following directory:
+/scratch/lustre/home/emzd0613/hw3
+If you are sure that no other instances of snakemake are running on this directory, the remaining lock was likely caused by a kill signal or a power loss. It can be removed with the --unlock argument.

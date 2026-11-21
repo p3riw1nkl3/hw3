@@ -1,0 +1,760 @@
+Assuming unrestricted shared filesystem usage.
+
+SNAKEMAKE
+=========
+  Date: 2026-11-21 19:11:15
+  Workflow ID: 11e74416-4aa7-4993-8721-70b9cfdf27d4
+  Platform: Linux-6.12.118-ql-generic-14-26-x86_64-with-glibc2.39
+  Host: node-25
+  User: emzd0613
+  Snakemake version: 9.24.0
+  Python version: 3.13.18 | packaged by conda-forge | (main, Oct 26 2026, 11:38:18) [GCC 15.3.0]
+  Command: /scratch/lustre/home/emzd0613/miniconda3/envs/snakemake313/bin/snakemake --use-conda --cores 8 --resources mem_mb=32000 --keep-going --rerun-incomplete
+  Snakefile: /scratch/lustre/home/emzd0613/hw3/Snakefile
+  Base directory: /scratch/lustre/home/emzd0613/hw3
+  Run directory: /scratch/lustre/home/emzd0613/hw3
+  Working directory: /scratch/lustre/home/emzd0613/hw3
+  Config file(s): ['config/config.yaml']
+  Config MD5: 426f14219582901c7f6048822a54df85
+
+Building DAG of jobs...
+Your conda installation is not configured to use strict channel priorities. This is however important for having robust and correct environments (for details, see https://conda-forge.org/docs/user/tipsandtricks.html). Please consider to configure strict priorities by executing 'conda config --set channel_priority strict'.
+Creating conda environment envs/kallisto.yaml...
+Downloading and installing remote packages.
+Cleaning up conda package tarballs.
+Environment for /scratch/lustre/home/emzd0613/hw3/envs/kallisto.yaml created (location: .snakemake/conda/a04bbd7a61a1a1c0a81b259b10a6a1bf_)
+Creating conda environment envs/align.yaml...
+Downloading and installing remote packages.
+Cleaning up conda package tarballs.
+Environment for /scratch/lustre/home/emzd0613/hw3/envs/align.yaml created (location: .snakemake/conda/ef33bcace6d04530a627b09a87743cb0_)
+Creating conda environment envs/rseqc.yaml...
+Downloading and installing remote packages.
+Cleaning up conda package tarballs.
+Environment for /scratch/lustre/home/emzd0613/hw3/envs/rseqc.yaml created (location: .snakemake/conda/41d241b1abe0dae0a0db20e5c06bd54f_)
+Creating conda environment envs/qc.yaml...
+Downloading and installing remote packages.
+Cleaning up conda package tarballs.
+Environment for /scratch/lustre/home/emzd0613/hw3/envs/qc.yaml created (location: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_)
+Creating conda environment envs/deeptools.yaml...
+Downloading and installing remote packages.
+Cleaning up conda package tarballs.
+Environment for /scratch/lustre/home/emzd0613/hw3/envs/deeptools.yaml created (location: .snakemake/conda/ebc427db7883dc07fe6ee9ff97ea81fe_)
+Using shell: /usr/bin/bash
+Provided cores: 8
+Rules claiming more threads will be scaled down.
+Provided resources: mem_mb=Resource("mem_mb", 32000)
+Job stats:
+job                        count
+-----------------------  -------
+fastqc_raw                     8
+gff_to_gtf                     1
+hisat2_index                   1
+trim                           4
+align                          4
+bed12                          1
+fastqc_trimmed                 8
+transcriptome                  1
+deeptools_summary              1
+featurecounts                  1
+kallisto_index                 1
+rseqc_bam_stat                 4
+rseqc_genebody_coverage        4
+rseqc_insert_size              4
+rseqc_read_distribution        4
+rseqc_strandedness             4
+deeptools_correlation          1
+deeptools_pca                  1
+kallisto_quant                 4
+multiqc                        1
+all                            1
+total                         59
+
+Select jobs to execute...
+Execute 2 jobs...
+
+[Sat Nov 21 19:18:10 2026]
+localrule trim:
+    input: sequence/fastq/SRR1039517_1.fastq.gz, sequence/fastq/SRR1039517_2.fastq.gz
+    output: results/trimmed/SRR1039517_R1.fastq.gz, results/trimmed/SRR1039517_R2.fastq.gz, results/qc/fastp/SRR1039517.html, results/qc/fastp/SRR1039517.json
+    log: results/logs/fastp/SRR1039517.log
+    jobid: 14
+    reason: Missing output files: results/trimmed/SRR1039517_R2.fastq.gz, results/qc/fastp/SRR1039517.json, results/trimmed/SRR1039517_R1.fastq.gz
+    wildcards: sample=SRR1039517
+    threads: 4
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=120, mem_mb=4000, mem=4 GB, mem_mib=3815
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+
+[Sat Nov 21 19:18:10 2026]
+localrule trim:
+    input: sequence/fastq/SRR1039520_1.fastq.gz, sequence/fastq/SRR1039520_2.fastq.gz
+    output: results/trimmed/SRR1039520_R1.fastq.gz, results/trimmed/SRR1039520_R2.fastq.gz, results/qc/fastp/SRR1039520.html, results/qc/fastp/SRR1039520.json
+    log: results/logs/fastp/SRR1039520.log
+    jobid: 17
+    reason: Missing output files: results/trimmed/SRR1039520_R1.fastq.gz, results/trimmed/SRR1039520_R2.fastq.gz, results/qc/fastp/SRR1039520.json
+    wildcards: sample=SRR1039520
+    threads: 4
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=120, mem_mb=4000, mem=4 GB, mem_mib=3815
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+RuleException:
+CalledProcessError in file "/scratch/lustre/home/emzd0613/hw3/Snakefile", line 93:
+Command 'source /scratch/lustre/home/emzd0613/miniconda3/bin/activate '/scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_'; set -euo pipefail;  fastp -i sequence/fastq/SRR1039520_1.fastq.gz -I sequence/fastq/SRR1039520_2.fastq.gz -o results/trimmed/SRR1039520_R1.fastq.gz -O results/trimmed/SRR1039520_R2.fastq.gz --detect_adapter_for_pe -w 4 -q 20 -l 30 -h results/qc/fastp/SRR1039520.html -j results/qc/fastp/SRR1039520.json > results/logs/fastp/SRR1039520.log 2>&1' returned non-zero exit status 255.
+[Sat Nov 21 19:18:10 2026]
+Error in rule trim:
+    message: None
+    jobid: 17
+    input: sequence/fastq/SRR1039520_1.fastq.gz, sequence/fastq/SRR1039520_2.fastq.gz
+    output: results/trimmed/SRR1039520_R1.fastq.gz, results/trimmed/SRR1039520_R2.fastq.gz, results/qc/fastp/SRR1039520.html, results/qc/fastp/SRR1039520.json
+    log: results/logs/fastp/SRR1039520.log (check log file(s) for error details)
+    conda-env: /scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+    shell:
+        fastp -i sequence/fastq/SRR1039520_1.fastq.gz -I sequence/fastq/SRR1039520_2.fastq.gz -o results/trimmed/SRR1039520_R1.fastq.gz -O results/trimmed/SRR1039520_R2.fastq.gz --detect_adapter_for_pe -w 4 -q 20 -l 30 -h results/qc/fastp/SRR1039520.html -j results/qc/fastp/SRR1039520.json > results/logs/fastp/SRR1039520.log 2>&1
+        (command exited with non-zero exit code)
+Select jobs to execute...
+Execute 2 jobs...
+
+[Sat Nov 21 19:18:10 2026]
+localrule fastqc_raw:
+    input: sequence/fastq/SRR1039508_1.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039508_R1_fastqc.html, results/qc/fastqc_raw/SRR1039508_R1_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039508_R1.log
+    jobid: 2
+    reason: Missing output files: results/qc/fastqc_raw/SRR1039508_R1_fastqc.zip
+    wildcards: sample=SRR1039508, mate=1
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+
+[Sat Nov 21 19:18:10 2026]
+localrule fastqc_raw:
+    input: sequence/fastq/SRR1039517_1.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039517_R1_fastqc.html, results/qc/fastqc_raw/SRR1039517_R1_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039517_R1.log
+    jobid: 4
+    reason: Missing output files: results/qc/fastqc_raw/SRR1039517_R1_fastqc.zip
+    wildcards: sample=SRR1039517, mate=1
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+RuleException:
+CalledProcessError in file "/scratch/lustre/home/emzd0613/hw3/Snakefile", line 69:
+Command 'source /scratch/lustre/home/emzd0613/miniconda3/bin/activate '/scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_'; set -euo pipefail;  
+        tmp=$(mktemp -d)
+        ln -s "$(readlink -f sequence/fastq/SRR1039517_1.fastq.gz)" "$tmp/SRR1039517_R1.fastq.gz"
+        fastqc -t 2 -o results/qc/fastqc_raw "$tmp/SRR1039517_R1.fastq.gz" > results/logs/fastqc_raw/SRR1039517_R1.log 2>&1
+        rm -rf "$tmp"' returned non-zero exit status 2.
+[Sat Nov 21 19:18:11 2026]
+Error in rule fastqc_raw:
+    message: None
+    jobid: 4
+    input: sequence/fastq/SRR1039517_1.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039517_R1_fastqc.html, results/qc/fastqc_raw/SRR1039517_R1_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039517_R1.log (check log file(s) for error details)
+    conda-env: /scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+    shell:
+        
+        tmp=$(mktemp -d)
+        ln -s "$(readlink -f sequence/fastq/SRR1039517_1.fastq.gz)" "$tmp/SRR1039517_R1.fastq.gz"
+        fastqc -t 2 -o results/qc/fastqc_raw "$tmp/SRR1039517_R1.fastq.gz" > results/logs/fastqc_raw/SRR1039517_R1.log 2>&1
+        rm -rf "$tmp"
+        
+        (command exited with non-zero exit code)
+RuleException:
+CalledProcessError in file "/scratch/lustre/home/emzd0613/hw3/Snakefile", line 69:
+Command 'source /scratch/lustre/home/emzd0613/miniconda3/bin/activate '/scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_'; set -euo pipefail;  
+        tmp=$(mktemp -d)
+        ln -s "$(readlink -f sequence/fastq/SRR1039508_1.fastq.gz)" "$tmp/SRR1039508_R1.fastq.gz"
+        fastqc -t 2 -o results/qc/fastqc_raw "$tmp/SRR1039508_R1.fastq.gz" > results/logs/fastqc_raw/SRR1039508_R1.log 2>&1
+        rm -rf "$tmp"' returned non-zero exit status 2.
+[Sat Nov 21 19:18:11 2026]
+Error in rule fastqc_raw:
+    message: None
+    jobid: 2
+    input: sequence/fastq/SRR1039508_1.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039508_R1_fastqc.html, results/qc/fastqc_raw/SRR1039508_R1_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039508_R1.log (check log file(s) for error details)
+    conda-env: /scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+    shell:
+        
+        tmp=$(mktemp -d)
+        ln -s "$(readlink -f sequence/fastq/SRR1039508_1.fastq.gz)" "$tmp/SRR1039508_R1.fastq.gz"
+        fastqc -t 2 -o results/qc/fastqc_raw "$tmp/SRR1039508_R1.fastq.gz" > results/logs/fastqc_raw/SRR1039508_R1.log 2>&1
+        rm -rf "$tmp"
+        
+        (command exited with non-zero exit code)
+Execute 1 jobs...
+
+[Sat Nov 21 19:18:11 2026]
+localrule fastqc_raw:
+    input: sequence/fastq/SRR1039520_2.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039520_R2_fastqc.html, results/qc/fastqc_raw/SRR1039520_R2_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039520_R2.log
+    jobid: 7
+    reason: Missing output files: results/qc/fastqc_raw/SRR1039520_R2_fastqc.zip
+    wildcards: sample=SRR1039520, mate=2
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+Execute 1 jobs...
+
+[Sat Nov 21 19:18:11 2026]
+localrule fastqc_raw:
+    input: sequence/fastq/SRR1039517_2.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039517_R2_fastqc.html, results/qc/fastqc_raw/SRR1039517_R2_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039517_R2.log
+    jobid: 5
+    reason: Missing output files: results/qc/fastqc_raw/SRR1039517_R2_fastqc.zip
+    wildcards: sample=SRR1039517, mate=2
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+RuleException:
+CalledProcessError in file "/scratch/lustre/home/emzd0613/hw3/Snakefile", line 69:
+Command 'source /scratch/lustre/home/emzd0613/miniconda3/bin/activate '/scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_'; set -euo pipefail;  
+        tmp=$(mktemp -d)
+        ln -s "$(readlink -f sequence/fastq/SRR1039520_2.fastq.gz)" "$tmp/SRR1039520_R2.fastq.gz"
+        fastqc -t 2 -o results/qc/fastqc_raw "$tmp/SRR1039520_R2.fastq.gz" > results/logs/fastqc_raw/SRR1039520_R2.log 2>&1
+        rm -rf "$tmp"' returned non-zero exit status 2.
+[Sat Nov 21 19:18:12 2026]
+Error in rule fastqc_raw:
+    message: None
+    jobid: 7
+    input: sequence/fastq/SRR1039520_2.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039520_R2_fastqc.html, results/qc/fastqc_raw/SRR1039520_R2_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039520_R2.log (check log file(s) for error details)
+    conda-env: /scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+    shell:
+        
+        tmp=$(mktemp -d)
+        ln -s "$(readlink -f sequence/fastq/SRR1039520_2.fastq.gz)" "$tmp/SRR1039520_R2.fastq.gz"
+        fastqc -t 2 -o results/qc/fastqc_raw "$tmp/SRR1039520_R2.fastq.gz" > results/logs/fastqc_raw/SRR1039520_R2.log 2>&1
+        rm -rf "$tmp"
+        
+        (command exited with non-zero exit code)
+RuleException:
+CalledProcessError in file "/scratch/lustre/home/emzd0613/hw3/Snakefile", line 69:
+Command 'source /scratch/lustre/home/emzd0613/miniconda3/bin/activate '/scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_'; set -euo pipefail;  
+        tmp=$(mktemp -d)
+        ln -s "$(readlink -f sequence/fastq/SRR1039517_2.fastq.gz)" "$tmp/SRR1039517_R2.fastq.gz"
+        fastqc -t 2 -o results/qc/fastqc_raw "$tmp/SRR1039517_R2.fastq.gz" > results/logs/fastqc_raw/SRR1039517_R2.log 2>&1
+        rm -rf "$tmp"' returned non-zero exit status 2.
+[Sat Nov 21 19:18:12 2026]
+Error in rule fastqc_raw:
+    message: None
+    jobid: 5
+    input: sequence/fastq/SRR1039517_2.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039517_R2_fastqc.html, results/qc/fastqc_raw/SRR1039517_R2_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039517_R2.log (check log file(s) for error details)
+    conda-env: /scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+    shell:
+        
+        tmp=$(mktemp -d)
+        ln -s "$(readlink -f sequence/fastq/SRR1039517_2.fastq.gz)" "$tmp/SRR1039517_R2.fastq.gz"
+        fastqc -t 2 -o results/qc/fastqc_raw "$tmp/SRR1039517_R2.fastq.gz" > results/logs/fastqc_raw/SRR1039517_R2.log 2>&1
+        rm -rf "$tmp"
+        
+        (command exited with non-zero exit code)
+Execute 1 jobs...
+
+[Sat Nov 21 19:18:12 2026]
+localrule fastqc_raw:
+    input: sequence/fastq/SRR1039508_2.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039508_R2_fastqc.html, results/qc/fastqc_raw/SRR1039508_R2_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039508_R2.log
+    jobid: 3
+    reason: Missing output files: results/qc/fastqc_raw/SRR1039508_R2_fastqc.zip
+    wildcards: sample=SRR1039508, mate=2
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+Execute 1 jobs...
+
+[Sat Nov 21 19:18:12 2026]
+localrule fastqc_raw:
+    input: sequence/fastq/SRR1039522_2.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039522_R2_fastqc.html, results/qc/fastqc_raw/SRR1039522_R2_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039522_R2.log
+    jobid: 9
+    reason: Missing output files: results/qc/fastqc_raw/SRR1039522_R2_fastqc.zip
+    wildcards: sample=SRR1039522, mate=2
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+RuleException:
+CalledProcessError in file "/scratch/lustre/home/emzd0613/hw3/Snakefile", line 69:
+Command 'source /scratch/lustre/home/emzd0613/miniconda3/bin/activate '/scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_'; set -euo pipefail;  
+        tmp=$(mktemp -d)
+        ln -s "$(readlink -f sequence/fastq/SRR1039508_2.fastq.gz)" "$tmp/SRR1039508_R2.fastq.gz"
+        fastqc -t 2 -o results/qc/fastqc_raw "$tmp/SRR1039508_R2.fastq.gz" > results/logs/fastqc_raw/SRR1039508_R2.log 2>&1
+        rm -rf "$tmp"' returned non-zero exit status 2.
+[Sat Nov 21 19:18:12 2026]
+Error in rule fastqc_raw:
+    message: None
+    jobid: 3
+    input: sequence/fastq/SRR1039508_2.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039508_R2_fastqc.html, results/qc/fastqc_raw/SRR1039508_R2_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039508_R2.log (check log file(s) for error details)
+    conda-env: /scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+    shell:
+        
+        tmp=$(mktemp -d)
+        ln -s "$(readlink -f sequence/fastq/SRR1039508_2.fastq.gz)" "$tmp/SRR1039508_R2.fastq.gz"
+        fastqc -t 2 -o results/qc/fastqc_raw "$tmp/SRR1039508_R2.fastq.gz" > results/logs/fastqc_raw/SRR1039508_R2.log 2>&1
+        rm -rf "$tmp"
+        
+        (command exited with non-zero exit code)
+RuleException:
+CalledProcessError in file "/scratch/lustre/home/emzd0613/hw3/Snakefile", line 69:
+Command 'source /scratch/lustre/home/emzd0613/miniconda3/bin/activate '/scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_'; set -euo pipefail;  
+        tmp=$(mktemp -d)
+        ln -s "$(readlink -f sequence/fastq/SRR1039522_2.fastq.gz)" "$tmp/SRR1039522_R2.fastq.gz"
+        fastqc -t 2 -o results/qc/fastqc_raw "$tmp/SRR1039522_R2.fastq.gz" > results/logs/fastqc_raw/SRR1039522_R2.log 2>&1
+        rm -rf "$tmp"' returned non-zero exit status 2.
+[Sat Nov 21 19:18:12 2026]
+Error in rule fastqc_raw:
+    message: None
+    jobid: 9
+    input: sequence/fastq/SRR1039522_2.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039522_R2_fastqc.html, results/qc/fastqc_raw/SRR1039522_R2_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039522_R2.log (check log file(s) for error details)
+    conda-env: /scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+    shell:
+        
+        tmp=$(mktemp -d)
+        ln -s "$(readlink -f sequence/fastq/SRR1039522_2.fastq.gz)" "$tmp/SRR1039522_R2.fastq.gz"
+        fastqc -t 2 -o results/qc/fastqc_raw "$tmp/SRR1039522_R2.fastq.gz" > results/logs/fastqc_raw/SRR1039522_R2.log 2>&1
+        rm -rf "$tmp"
+        
+        (command exited with non-zero exit code)
+Execute 1 jobs...
+
+[Sat Nov 21 19:18:12 2026]
+localrule fastqc_raw:
+    input: sequence/fastq/SRR1039520_1.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039520_R1_fastqc.html, results/qc/fastqc_raw/SRR1039520_R1_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039520_R1.log
+    jobid: 6
+    reason: Missing output files: results/qc/fastqc_raw/SRR1039520_R1_fastqc.zip
+    wildcards: sample=SRR1039520, mate=1
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+Execute 1 jobs...
+
+[Sat Nov 21 19:18:12 2026]
+localrule fastqc_raw:
+    input: sequence/fastq/SRR1039522_1.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039522_R1_fastqc.html, results/qc/fastqc_raw/SRR1039522_R1_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039522_R1.log
+    jobid: 8
+    reason: Missing output files: results/qc/fastqc_raw/SRR1039522_R1_fastqc.zip
+    wildcards: sample=SRR1039522, mate=1
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+RuleException:
+CalledProcessError in file "/scratch/lustre/home/emzd0613/hw3/Snakefile", line 69:
+Command 'source /scratch/lustre/home/emzd0613/miniconda3/bin/activate '/scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_'; set -euo pipefail;  
+        tmp=$(mktemp -d)
+        ln -s "$(readlink -f sequence/fastq/SRR1039520_1.fastq.gz)" "$tmp/SRR1039520_R1.fastq.gz"
+        fastqc -t 2 -o results/qc/fastqc_raw "$tmp/SRR1039520_R1.fastq.gz" > results/logs/fastqc_raw/SRR1039520_R1.log 2>&1
+        rm -rf "$tmp"' returned non-zero exit status 2.
+[Sat Nov 21 19:18:13 2026]
+Error in rule fastqc_raw:
+    message: None
+    jobid: 6
+    input: sequence/fastq/SRR1039520_1.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039520_R1_fastqc.html, results/qc/fastqc_raw/SRR1039520_R1_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039520_R1.log (check log file(s) for error details)
+    conda-env: /scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+    shell:
+        
+        tmp=$(mktemp -d)
+        ln -s "$(readlink -f sequence/fastq/SRR1039520_1.fastq.gz)" "$tmp/SRR1039520_R1.fastq.gz"
+        fastqc -t 2 -o results/qc/fastqc_raw "$tmp/SRR1039520_R1.fastq.gz" > results/logs/fastqc_raw/SRR1039520_R1.log 2>&1
+        rm -rf "$tmp"
+        
+        (command exited with non-zero exit code)
+RuleException:
+CalledProcessError in file "/scratch/lustre/home/emzd0613/hw3/Snakefile", line 69:
+Command 'source /scratch/lustre/home/emzd0613/miniconda3/bin/activate '/scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_'; set -euo pipefail;  
+        tmp=$(mktemp -d)
+        ln -s "$(readlink -f sequence/fastq/SRR1039522_1.fastq.gz)" "$tmp/SRR1039522_R1.fastq.gz"
+        fastqc -t 2 -o results/qc/fastqc_raw "$tmp/SRR1039522_R1.fastq.gz" > results/logs/fastqc_raw/SRR1039522_R1.log 2>&1
+        rm -rf "$tmp"' returned non-zero exit status 2.
+[Sat Nov 21 19:18:13 2026]
+Error in rule fastqc_raw:
+    message: None
+    jobid: 8
+    input: sequence/fastq/SRR1039522_1.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039522_R1_fastqc.html, results/qc/fastqc_raw/SRR1039522_R1_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039522_R1.log (check log file(s) for error details)
+    conda-env: /scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+    shell:
+        
+        tmp=$(mktemp -d)
+        ln -s "$(readlink -f sequence/fastq/SRR1039522_1.fastq.gz)" "$tmp/SRR1039522_R1.fastq.gz"
+        fastqc -t 2 -o results/qc/fastqc_raw "$tmp/SRR1039522_R1.fastq.gz" > results/logs/fastqc_raw/SRR1039522_R1.log 2>&1
+        rm -rf "$tmp"
+        
+        (command exited with non-zero exit code)
+Execute 1 jobs...
+
+[Sat Nov 21 19:18:13 2026]
+localrule gff_to_gtf:
+    input: reference/gencode.v50.primary_assembly.annotation.gff3
+    output: results/reference/annotation.gtf
+    log: results/logs/gff_to_gtf.log
+    jobid: 34
+    reason: Missing output files: results/reference/annotation.gtf
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=60, mem_mb=4000, mem=4 GB, mem_mib=3815
+Activating conda environment: .snakemake/conda/a04bbd7a61a1a1c0a81b259b10a6a1bf_
+Select jobs to execute...
+[Sat Nov 21 19:19:21 2026]
+Finished jobid: 34 (Rule: gff_to_gtf)
+1 of 59 steps (2%) done
+Execute 1 jobs...
+
+[Sat Nov 21 19:19:21 2026]
+localrule trim:
+    input: sequence/fastq/SRR1039522_1.fastq.gz, sequence/fastq/SRR1039522_2.fastq.gz
+    output: results/trimmed/SRR1039522_R1.fastq.gz, results/trimmed/SRR1039522_R2.fastq.gz, results/qc/fastp/SRR1039522.html, results/qc/fastp/SRR1039522.json
+    log: results/logs/fastp/SRR1039522.log
+    jobid: 20
+    reason: Missing output files: results/trimmed/SRR1039522_R2.fastq.gz, results/qc/fastp/SRR1039522.json, results/trimmed/SRR1039522_R1.fastq.gz
+    wildcards: sample=SRR1039522
+    threads: 4
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=120, mem_mb=4000, mem=4 GB, mem_mib=3815
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+[Sat Nov 21 19:20:32 2026]
+Finished jobid: 14 (Rule: trim)
+2 of 59 steps (3%) done
+Execute 2 jobs...
+
+[Sat Nov 21 19:20:32 2026]
+localrule fastqc_trimmed:
+    input: results/trimmed/SRR1039517_R2.fastq.gz
+    output: results/qc/fastqc_trimmed/SRR1039517_R2_fastqc.html, results/qc/fastqc_trimmed/SRR1039517_R2_fastqc.zip
+    log: results/logs/fastqc_trimmed/SRR1039517_R2.log
+    jobid: 15
+    reason: Missing output files: results/qc/fastqc_trimmed/SRR1039517_R2_fastqc.zip; Input files updated by another job: results/trimmed/SRR1039517_R2.fastq.gz
+    wildcards: sample=SRR1039517, mate=2
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+
+[Sat Nov 21 19:20:32 2026]
+localrule fastqc_trimmed:
+    input: results/trimmed/SRR1039517_R1.fastq.gz
+    output: results/qc/fastqc_trimmed/SRR1039517_R1_fastqc.html, results/qc/fastqc_trimmed/SRR1039517_R1_fastqc.zip
+    log: results/logs/fastqc_trimmed/SRR1039517_R1.log
+    jobid: 13
+    reason: Missing output files: results/qc/fastqc_trimmed/SRR1039517_R1_fastqc.zip; Input files updated by another job: results/trimmed/SRR1039517_R1.fastq.gz
+    wildcards: sample=SRR1039517, mate=1
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+RuleException:
+CalledProcessError in file "/scratch/lustre/home/emzd0613/hw3/Snakefile", line 105:
+Command 'source /scratch/lustre/home/emzd0613/miniconda3/bin/activate '/scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_'; set -euo pipefail;  fastqc -t 2 -o results/qc/fastqc_trimmed results/trimmed/SRR1039517_R2.fastq.gz > results/logs/fastqc_trimmed/SRR1039517_R2.log 2>&1' returned non-zero exit status 2.
+RuleException:
+CalledProcessError in file "/scratch/lustre/home/emzd0613/hw3/Snakefile", line 105:
+Command 'source /scratch/lustre/home/emzd0613/miniconda3/bin/activate '/scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_'; set -euo pipefail;  fastqc -t 2 -o results/qc/fastqc_trimmed results/trimmed/SRR1039517_R1.fastq.gz > results/logs/fastqc_trimmed/SRR1039517_R1.log 2>&1' returned non-zero exit status 2.
+[Sat Nov 21 19:20:33 2026]
+Error in rule fastqc_trimmed:
+    message: None
+    jobid: 15
+    input: results/trimmed/SRR1039517_R2.fastq.gz
+    output: results/qc/fastqc_trimmed/SRR1039517_R2_fastqc.html, results/qc/fastqc_trimmed/SRR1039517_R2_fastqc.zip
+    log: results/logs/fastqc_trimmed/SRR1039517_R2.log (check log file(s) for error details)
+    conda-env: /scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+    shell:
+        fastqc -t 2 -o results/qc/fastqc_trimmed results/trimmed/SRR1039517_R2.fastq.gz > results/logs/fastqc_trimmed/SRR1039517_R2.log 2>&1
+        (command exited with non-zero exit code)
+[Sat Nov 21 19:20:33 2026]
+Error in rule fastqc_trimmed:
+    message: None
+    jobid: 13
+    input: results/trimmed/SRR1039517_R1.fastq.gz
+    output: results/qc/fastqc_trimmed/SRR1039517_R1_fastqc.html, results/qc/fastqc_trimmed/SRR1039517_R1_fastqc.zip
+    log: results/logs/fastqc_trimmed/SRR1039517_R1.log (check log file(s) for error details)
+    conda-env: /scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+    shell:
+        fastqc -t 2 -o results/qc/fastqc_trimmed results/trimmed/SRR1039517_R1.fastq.gz > results/logs/fastqc_trimmed/SRR1039517_R1.log 2>&1
+        (command exited with non-zero exit code)
+Execute 2 jobs...
+
+[Sat Nov 21 19:20:33 2026]
+localrule transcriptome:
+    input: reference/GRCh38.primary_assembly.genome.fa, results/reference/annotation.gtf
+    output: results/reference/transcripts.fa
+    log: results/logs/gffread.log
+    jobid: 33
+    reason: Missing output files: results/reference/transcripts.fa; Input files updated by another job: results/reference/annotation.gtf
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=60, mem_mb=4000, mem=4 GB, mem_mib=3815
+Activating conda environment: .snakemake/conda/a04bbd7a61a1a1c0a81b259b10a6a1bf_
+
+[Sat Nov 21 19:20:33 2026]
+localrule bed12:
+    input: results/reference/annotation.gtf
+    output: results/reference/genes.bed12
+    log: results/logs/bed12.log
+    jobid: 40
+    reason: Missing output files: results/reference/genes.bed12; Input files updated by another job: results/reference/annotation.gtf
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=60, mem_mb=4000, mem=4 GB, mem_mib=3815
+Activating conda environment: .snakemake/conda/41d241b1abe0dae0a0db20e5c06bd54f_
+Select jobs to execute...
+[Sat Nov 21 19:20:49 2026]
+Finished jobid: 40 (Rule: bed12)
+3 of 59 steps (5%) done
+[Sat Nov 21 19:21:17 2026]
+Finished jobid: 33 (Rule: transcriptome)
+4 of 59 steps (7%) done
+Execute 1 jobs...
+
+[Sat Nov 21 19:21:17 2026]
+localrule trim:
+    input: sequence/fastq/SRR1039508_1.fastq.gz, sequence/fastq/SRR1039508_2.fastq.gz
+    output: results/trimmed/SRR1039508_R1.fastq.gz, results/trimmed/SRR1039508_R2.fastq.gz, results/qc/fastp/SRR1039508.html, results/qc/fastp/SRR1039508.json
+    log: results/logs/fastp/SRR1039508.log
+    jobid: 11
+    reason: Missing output files: results/trimmed/SRR1039508_R2.fastq.gz, results/qc/fastp/SRR1039508.json, results/trimmed/SRR1039508_R1.fastq.gz
+    wildcards: sample=SRR1039508
+    threads: 4
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=120, mem_mb=4000, mem=4 GB, mem_mib=3815
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+[Sat Nov 21 19:21:19 2026]
+Finished jobid: 20 (Rule: trim)
+5 of 59 steps (8%) done
+Execute 2 jobs...
+
+[Sat Nov 21 19:21:20 2026]
+localrule fastqc_trimmed:
+    input: results/trimmed/SRR1039522_R1.fastq.gz
+    output: results/qc/fastqc_trimmed/SRR1039522_R1_fastqc.html, results/qc/fastqc_trimmed/SRR1039522_R1_fastqc.zip
+    log: results/logs/fastqc_trimmed/SRR1039522_R1.log
+    jobid: 19
+    reason: Missing output files: results/qc/fastqc_trimmed/SRR1039522_R1_fastqc.zip; Input files updated by another job: results/trimmed/SRR1039522_R1.fastq.gz
+    wildcards: sample=SRR1039522, mate=1
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+
+[Sat Nov 21 19:21:20 2026]
+localrule fastqc_trimmed:
+    input: results/trimmed/SRR1039522_R2.fastq.gz
+    output: results/qc/fastqc_trimmed/SRR1039522_R2_fastqc.html, results/qc/fastqc_trimmed/SRR1039522_R2_fastqc.zip
+    log: results/logs/fastqc_trimmed/SRR1039522_R2.log
+    jobid: 21
+    reason: Missing output files: results/qc/fastqc_trimmed/SRR1039522_R2_fastqc.zip; Input files updated by another job: results/trimmed/SRR1039522_R2.fastq.gz
+    wildcards: sample=SRR1039522, mate=2
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+RuleException:
+CalledProcessError in file "/scratch/lustre/home/emzd0613/hw3/Snakefile", line 105:
+Command 'source /scratch/lustre/home/emzd0613/miniconda3/bin/activate '/scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_'; set -euo pipefail;  fastqc -t 2 -o results/qc/fastqc_trimmed results/trimmed/SRR1039522_R1.fastq.gz > results/logs/fastqc_trimmed/SRR1039522_R1.log 2>&1' returned non-zero exit status 2.
+[Sat Nov 21 19:21:20 2026]
+Error in rule fastqc_trimmed:
+    message: None
+    jobid: 19
+    input: results/trimmed/SRR1039522_R1.fastq.gz
+    output: results/qc/fastqc_trimmed/SRR1039522_R1_fastqc.html, results/qc/fastqc_trimmed/SRR1039522_R1_fastqc.zip
+    log: results/logs/fastqc_trimmed/SRR1039522_R1.log (check log file(s) for error details)
+    conda-env: /scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+    shell:
+        fastqc -t 2 -o results/qc/fastqc_trimmed results/trimmed/SRR1039522_R1.fastq.gz > results/logs/fastqc_trimmed/SRR1039522_R1.log 2>&1
+        (command exited with non-zero exit code)
+RuleException:
+CalledProcessError in file "/scratch/lustre/home/emzd0613/hw3/Snakefile", line 105:
+Command 'source /scratch/lustre/home/emzd0613/miniconda3/bin/activate '/scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_'; set -euo pipefail;  fastqc -t 2 -o results/qc/fastqc_trimmed results/trimmed/SRR1039522_R2.fastq.gz > results/logs/fastqc_trimmed/SRR1039522_R2.log 2>&1' returned non-zero exit status 2.
+[Sat Nov 21 19:21:20 2026]
+Error in rule fastqc_trimmed:
+    message: None
+    jobid: 21
+    input: results/trimmed/SRR1039522_R2.fastq.gz
+    output: results/qc/fastqc_trimmed/SRR1039522_R2_fastqc.html, results/qc/fastqc_trimmed/SRR1039522_R2_fastqc.zip
+    log: results/logs/fastqc_trimmed/SRR1039522_R2.log (check log file(s) for error details)
+    conda-env: /scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+    shell:
+        fastqc -t 2 -o results/qc/fastqc_trimmed results/trimmed/SRR1039522_R2.fastq.gz > results/logs/fastqc_trimmed/SRR1039522_R2.log 2>&1
+        (command exited with non-zero exit code)
+Execute 1 jobs...
+
+[Sat Nov 21 19:21:20 2026]
+localrule kallisto_index:
+    input: results/reference/transcripts.fa
+    output: results/reference/kallisto.idx
+    log: results/logs/kallisto_index.log
+    jobid: 32
+    reason: Missing output files: results/reference/kallisto.idx; Input files updated by another job: results/reference/transcripts.fa
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=60, mem_mb=8000, mem=8 GB, mem_mib=7630
+Activating conda environment: .snakemake/conda/a04bbd7a61a1a1c0a81b259b10a6a1bf_
+Select jobs to execute...
+[Sat Nov 21 19:23:30 2026]
+Finished jobid: 11 (Rule: trim)
+6 of 59 steps (10%) done
+Execute 2 jobs...
+
+[Sat Nov 21 19:23:30 2026]
+localrule fastqc_trimmed:
+    input: results/trimmed/SRR1039508_R2.fastq.gz
+    output: results/qc/fastqc_trimmed/SRR1039508_R2_fastqc.html, results/qc/fastqc_trimmed/SRR1039508_R2_fastqc.zip
+    log: results/logs/fastqc_trimmed/SRR1039508_R2.log
+    jobid: 12
+    reason: Missing output files: results/qc/fastqc_trimmed/SRR1039508_R2_fastqc.zip; Input files updated by another job: results/trimmed/SRR1039508_R2.fastq.gz
+    wildcards: sample=SRR1039508, mate=2
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+
+[Sat Nov 21 19:23:30 2026]
+localrule fastqc_trimmed:
+    input: results/trimmed/SRR1039508_R1.fastq.gz
+    output: results/qc/fastqc_trimmed/SRR1039508_R1_fastqc.html, results/qc/fastqc_trimmed/SRR1039508_R1_fastqc.zip
+    log: results/logs/fastqc_trimmed/SRR1039508_R1.log
+    jobid: 10
+    reason: Missing output files: results/qc/fastqc_trimmed/SRR1039508_R1_fastqc.zip; Input files updated by another job: results/trimmed/SRR1039508_R1.fastq.gz
+    wildcards: sample=SRR1039508, mate=1
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+RuleException:
+CalledProcessError in file "/scratch/lustre/home/emzd0613/hw3/Snakefile", line 105:
+Command 'source /scratch/lustre/home/emzd0613/miniconda3/bin/activate '/scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_'; set -euo pipefail;  fastqc -t 2 -o results/qc/fastqc_trimmed results/trimmed/SRR1039508_R2.fastq.gz > results/logs/fastqc_trimmed/SRR1039508_R2.log 2>&1' returned non-zero exit status 2.
+[Sat Nov 21 19:23:31 2026]
+Error in rule fastqc_trimmed:
+    message: None
+    jobid: 12
+    input: results/trimmed/SRR1039508_R2.fastq.gz
+    output: results/qc/fastqc_trimmed/SRR1039508_R2_fastqc.html, results/qc/fastqc_trimmed/SRR1039508_R2_fastqc.zip
+    log: results/logs/fastqc_trimmed/SRR1039508_R2.log (check log file(s) for error details)
+    conda-env: /scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+    shell:
+        fastqc -t 2 -o results/qc/fastqc_trimmed results/trimmed/SRR1039508_R2.fastq.gz > results/logs/fastqc_trimmed/SRR1039508_R2.log 2>&1
+        (command exited with non-zero exit code)
+RuleException:
+CalledProcessError in file "/scratch/lustre/home/emzd0613/hw3/Snakefile", line 105:
+Command 'source /scratch/lustre/home/emzd0613/miniconda3/bin/activate '/scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_'; set -euo pipefail;  fastqc -t 2 -o results/qc/fastqc_trimmed results/trimmed/SRR1039508_R1.fastq.gz > results/logs/fastqc_trimmed/SRR1039508_R1.log 2>&1' returned non-zero exit status 2.
+[Sat Nov 21 19:23:31 2026]
+Error in rule fastqc_trimmed:
+    message: None
+    jobid: 10
+    input: results/trimmed/SRR1039508_R1.fastq.gz
+    output: results/qc/fastqc_trimmed/SRR1039508_R1_fastqc.html, results/qc/fastqc_trimmed/SRR1039508_R1_fastqc.zip
+    log: results/logs/fastqc_trimmed/SRR1039508_R1.log (check log file(s) for error details)
+    conda-env: /scratch/lustre/home/emzd0613/hw3/.snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+    shell:
+        fastqc -t 2 -o results/qc/fastqc_trimmed results/trimmed/SRR1039508_R1.fastq.gz > results/logs/fastqc_trimmed/SRR1039508_R1.log 2>&1
+        (command exited with non-zero exit code)
+[Sat Nov 21 19:37:12 2026]
+Finished jobid: 32 (Rule: kallisto_index)
+7 of 59 steps (12%) done
+Execute 1 jobs...
+
+[Sat Nov 21 19:37:12 2026]
+localrule hisat2_index:
+    input: reference/GRCh38.primary_assembly.genome.fa
+    output: results/reference/hisat2/genome.1.ht2, results/reference/hisat2/genome.2.ht2, results/reference/hisat2/genome.3.ht2, results/reference/hisat2/genome.4.ht2, results/reference/hisat2/genome.5.ht2, results/reference/hisat2/genome.6.ht2, results/reference/hisat2/genome.7.ht2, results/reference/hisat2/genome.8.ht2
+    log: results/logs/hisat2_index.log
+    jobid: 23
+    reason: Missing output files: results/reference/hisat2/genome.2.ht2, results/reference/hisat2/genome.3.ht2, results/reference/hisat2/genome.6.ht2, results/reference/hisat2/genome.4.ht2, results/reference/hisat2/genome.7.ht2, results/reference/hisat2/genome.8.ht2, results/reference/hisat2/genome.1.ht2, results/reference/hisat2/genome.5.ht2
+    threads: 8
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=240, mem_mb=16000, mem=16 GB, mem_mib=15259
+Activating conda environment: .snakemake/conda/ef33bcace6d04530a627b09a87743cb0_
+Select jobs to execute...
+[Sat Nov 21 19:56:23 2026]
+Finished jobid: 23 (Rule: hisat2_index)
+8 of 59 steps (14%) done
+Execute 2 jobs...
+
+[Sat Nov 21 19:56:23 2026]
+localrule kallisto_quant:
+    input: results/reference/kallisto.idx, results/trimmed/SRR1039508_R1.fastq.gz, results/trimmed/SRR1039508_R2.fastq.gz
+    output: results/kallisto/SRR1039508/abundance.tsv, results/kallisto/SRR1039508/run_info.json
+    log: results/logs/kallisto/SRR1039508.log
+    jobid: 31
+    reason: Missing output files: results/kallisto/SRR1039508/run_info.json, results/kallisto/SRR1039508/abundance.tsv; Input files updated by another job: results/reference/kallisto.idx, results/trimmed/SRR1039508_R2.fastq.gz, results/trimmed/SRR1039508_R1.fastq.gz
+    wildcards: sample=SRR1039508
+    threads: 4
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=120, mem_mb=8000, mem=8 GB, mem_mib=7630
+Activating conda environment: .snakemake/conda/a04bbd7a61a1a1c0a81b259b10a6a1bf_
+
+[Sat Nov 21 19:56:23 2026]
+localrule kallisto_quant:
+    input: results/reference/kallisto.idx, results/trimmed/SRR1039517_R1.fastq.gz, results/trimmed/SRR1039517_R2.fastq.gz
+    output: results/kallisto/SRR1039517/abundance.tsv, results/kallisto/SRR1039517/run_info.json
+    log: results/logs/kallisto/SRR1039517.log
+    jobid: 35
+    reason: Missing output files: results/kallisto/SRR1039517/abundance.tsv, results/kallisto/SRR1039517/run_info.json; Input files updated by another job: results/reference/kallisto.idx, results/trimmed/SRR1039517_R2.fastq.gz, results/trimmed/SRR1039517_R1.fastq.gz
+    wildcards: sample=SRR1039517
+    threads: 4
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=120, mem_mb=8000, mem=8 GB, mem_mib=7630
+Activating conda environment: .snakemake/conda/a04bbd7a61a1a1c0a81b259b10a6a1bf_
+Select jobs to execute...
+[Sat Nov 21 20:07:00 2026]
+Finished jobid: 31 (Rule: kallisto_quant)
+9 of 59 steps (15%) done
+Execute 1 jobs...
+
+[Sat Nov 21 20:07:01 2026]
+localrule kallisto_quant:
+    input: results/reference/kallisto.idx, results/trimmed/SRR1039522_R1.fastq.gz, results/trimmed/SRR1039522_R2.fastq.gz
+    output: results/kallisto/SRR1039522/abundance.tsv, results/kallisto/SRR1039522/run_info.json
+    log: results/logs/kallisto/SRR1039522.log
+    jobid: 37
+    reason: Missing output files: results/kallisto/SRR1039522/abundance.tsv, results/kallisto/SRR1039522/run_info.json; Input files updated by another job: results/reference/kallisto.idx, results/trimmed/SRR1039522_R2.fastq.gz, results/trimmed/SRR1039522_R1.fastq.gz
+    wildcards: sample=SRR1039522
+    threads: 4
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=120, mem_mb=8000, mem=8 GB, mem_mib=7630
+Activating conda environment: .snakemake/conda/a04bbd7a61a1a1c0a81b259b10a6a1bf_
+Select jobs to execute...
+[Sat Nov 21 20:07:58 2026]
+Finished jobid: 35 (Rule: kallisto_quant)
+10 of 59 steps (17%) done
+[Sat Nov 21 20:19:26 2026]
+Finished jobid: 37 (Rule: kallisto_quant)
+11 of 59 steps (19%) done
+Execute 1 jobs...
+
+[Sat Nov 21 20:19:26 2026]
+localrule align:
+    input: results/trimmed/SRR1039522_R1.fastq.gz, results/trimmed/SRR1039522_R2.fastq.gz, results/reference/hisat2/genome.1.ht2, results/reference/hisat2/genome.2.ht2, results/reference/hisat2/genome.3.ht2, results/reference/hisat2/genome.4.ht2, results/reference/hisat2/genome.5.ht2, results/reference/hisat2/genome.6.ht2, results/reference/hisat2/genome.7.ht2, results/reference/hisat2/genome.8.ht2
+    output: results/aligned/SRR1039522.bam, results/aligned/SRR1039522.bam.bai
+    log: results/logs/hisat2/SRR1039522.log, results/logs/samtools_sort/SRR1039522.log
+    jobid: 26
+    reason: Missing output files: results/logs/hisat2/SRR1039522.log, results/aligned/SRR1039522.bam.bai, results/aligned/SRR1039522.bam; Input files updated by another job: results/reference/hisat2/genome.2.ht2, results/reference/hisat2/genome.3.ht2, results/trimmed/SRR1039522_R2.fastq.gz, results/reference/hisat2/genome.6.ht2, results/reference/hisat2/genome.4.ht2, results/trimmed/SRR1039522_R1.fastq.gz, results/reference/hisat2/genome.7.ht2, results/reference/hisat2/genome.8.ht2, results/reference/hisat2/genome.1.ht2, results/reference/hisat2/genome.5.ht2
+    wildcards: sample=SRR1039522
+    threads: 8
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=240, mem_mb=12000, mem=12 GB, mem_mib=11445
+Activating conda environment: .snakemake/conda/ef33bcace6d04530a627b09a87743cb0_
+Select jobs to execute...
+[Sat Nov 21 20:27:27 2026]
+Finished jobid: 26 (Rule: align)
+12 of 59 steps (20%) done
+Execute 1 jobs...
+
+[Sat Nov 21 20:27:27 2026]
+localrule align:
+    input: results/trimmed/SRR1039517_R1.fastq.gz, results/trimmed/SRR1039517_R2.fastq.gz, results/reference/hisat2/genome.1.ht2, results/reference/hisat2/genome.2.ht2, results/reference/hisat2/genome.3.ht2, results/reference/hisat2/genome.4.ht2, results/reference/hisat2/genome.5.ht2, results/reference/hisat2/genome.6.ht2, results/reference/hisat2/genome.7.ht2, results/reference/hisat2/genome.8.ht2
+    output: results/aligned/SRR1039517.bam, results/aligned/SRR1039517.bam.bai
+    log: results/logs/hisat2/SRR1039517.log, results/logs/samtools_sort/SRR1039517.log
+    jobid: 24
+    reason: Missing output files: results/logs/hisat2/SRR1039517.log, results/aligned/SRR1039517.bam.bai, results/aligned/SRR1039517.bam; Input files updated by another job: results/reference/hisat2/genome.2.ht2, results/trimmed/SRR1039517_R2.fastq.gz, results/reference/hisat2/genome.3.ht2, results/reference/hisat2/genome.6.ht2, results/reference/hisat2/genome.4.ht2, results/trimmed/SRR1039517_R1.fastq.gz, results/reference/hisat2/genome.7.ht2, results/reference/hisat2/genome.8.ht2, results/reference/hisat2/genome.1.ht2, results/reference/hisat2/genome.5.ht2
+    wildcards: sample=SRR1039517
+    threads: 8
+    resources: tmpdir=/tmp/slurm-emzd0613-254446, runtime=240, mem_mb=12000, mem=12 GB, mem_mib=11445
+Activating conda environment: .snakemake/conda/ef33bcace6d04530a627b09a87743cb0_
+Select jobs to execute...
+[2026-11-21T20:34:05.978] error: *** JOB 254446 ON node-25 CANCELLED AT 2026-11-21T20:34:05 DUE to SIGNAL Terminated ***

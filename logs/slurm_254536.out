@@ -1,0 +1,419 @@
+Assuming unrestricted shared filesystem usage.
+
+SNAKEMAKE
+=========
+  Date: 2026-11-21 20:55:21
+  Workflow ID: 4025caa4-193f-4f61-80a3-89086aa97af0
+  Platform: Linux-6.12.118-ql-generic-14-26-x86_64-with-glibc2.39
+  Host: node-24
+  User: emzd0613
+  Snakemake version: 9.24.0
+  Python version: 3.13.18 | packaged by conda-forge | (main, Oct 26 2026, 11:38:18) [GCC 15.3.0]
+  Command: /scratch/lustre/home/emzd0613/miniconda3/envs/snakemake313/bin/snakemake --use-conda --cores 8 --resources mem_mb=32000 --keep-going --rerun-incomplete
+  Snakefile: /scratch/lustre/home/emzd0613/hw3/Snakefile
+  Base directory: /scratch/lustre/home/emzd0613/hw3
+  Run directory: /scratch/lustre/home/emzd0613/hw3
+  Working directory: /scratch/lustre/home/emzd0613/hw3
+  Config file(s): ['config/config.yaml']
+  Config MD5: 426f14219582901c7f6048822a54df85
+
+Building DAG of jobs...
+Your conda installation is not configured to use strict channel priorities. This is however important for having robust and correct environments (for details, see https://conda-forge.org/docs/user/tipsandtricks.html). Please consider to configure strict priorities by executing 'conda config --set channel_priority strict'.
+Using shell: /usr/bin/bash
+Provided cores: 8
+Rules claiming more threads will be scaled down.
+Provided resources: mem_mb=Resource("mem_mb", 32000)
+Job stats:
+job                        count
+-----------------------  -------
+align                          3
+fastqc_raw                     8
+fastqc_trimmed                 8
+rseqc_bam_stat                 4
+rseqc_genebody_coverage        4
+rseqc_insert_size              4
+rseqc_read_distribution        4
+rseqc_strandedness             4
+trim                           1
+kallisto_quant                 1
+deeptools_summary              1
+featurecounts                  1
+deeptools_correlation          1
+deeptools_pca                  1
+multiqc                        1
+all                            1
+total                         47
+
+Select jobs to execute...
+Execute 6 jobs...
+
+[Sat Nov 21 20:55:26 2026]
+localrule fastqc_raw:
+    input: sequence/fastq/SRR1039522_1.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039522_R1_fastqc.html, results/qc/fastqc_raw/SRR1039522_R1_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039522_R1.log
+    jobid: 8
+    reason: Missing output files: results/qc/fastqc_raw/SRR1039522_R1_fastqc.zip; Code has changed since last execution
+    wildcards: sample=SRR1039522, mate=1
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+
+[Sat Nov 21 20:55:26 2026]
+localrule rseqc_bam_stat:
+    input: results/aligned/SRR1039522.bam
+    output: results/rseqc/SRR1039522/SRR1039522.bam_stat.txt
+    log: results/logs/rseqc/SRR1039522.bam_stat.log
+    jobid: 30
+    reason: Missing output files: results/rseqc/SRR1039522/SRR1039522.bam_stat.txt
+    wildcards: sample=SRR1039522
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=180, mem_mb=4000, mem=4 GB, mem_mib=3815
+Activating conda environment: .snakemake/conda/41d241b1abe0dae0a0db20e5c06bd54f_
+
+[Sat Nov 21 20:55:26 2026]
+localrule fastqc_trimmed:
+    input: results/trimmed/SRR1039508_R1.fastq.gz
+    output: results/qc/fastqc_trimmed/SRR1039508_R1_fastqc.html, results/qc/fastqc_trimmed/SRR1039508_R1_fastqc.zip
+    log: results/logs/fastqc_trimmed/SRR1039508_R1.log
+    jobid: 10
+    reason: Missing output files: results/qc/fastqc_trimmed/SRR1039508_R1_fastqc.zip; Code has changed since last execution
+    wildcards: sample=SRR1039508, mate=1
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+
+[Sat Nov 21 20:55:26 2026]
+localrule rseqc_read_distribution:
+    input: results/aligned/SRR1039522.bam, results/reference/genes.bed12
+    output: results/rseqc/SRR1039522/SRR1039522.read_distribution.txt
+    log: results/logs/rseqc/SRR1039522.read_distribution.log
+    jobid: 53
+    reason: Missing output files: results/rseqc/SRR1039522/SRR1039522.read_distribution.txt
+    wildcards: sample=SRR1039522
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=180, mem_mb=4000, mem=4 GB, mem_mib=3815
+Activating conda environment: .snakemake/conda/41d241b1abe0dae0a0db20e5c06bd54f_
+
+[Sat Nov 21 20:55:26 2026]
+localrule rseqc_genebody_coverage:
+    input: results/aligned/SRR1039522.bam, results/aligned/SRR1039522.bam.bai, results/reference/genes.bed12
+    output: results/rseqc/SRR1039522/SRR1039522.geneBodyCoverage.txt
+    log: results/logs/rseqc/SRR1039522.geneBodyCoverage.log
+    jobid: 54
+    reason: Missing output files: results/rseqc/SRR1039522/SRR1039522.geneBodyCoverage.txt
+    wildcards: sample=SRR1039522
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=180, mem_mb=4000, mem=4 GB, mem_mib=3815
+Activating conda environment: .snakemake/conda/41d241b1abe0dae0a0db20e5c06bd54f_
+
+[Sat Nov 21 20:55:26 2026]
+localrule rseqc_insert_size:
+    input: results/aligned/SRR1039522.bam, results/reference/genes.bed12
+    output: results/rseqc/SRR1039522/SRR1039522.inner_distance_freq.txt
+    log: results/logs/rseqc/SRR1039522.inner_distance.log
+    jobid: 55
+    reason: Missing output files: results/rseqc/SRR1039522/SRR1039522.inner_distance_freq.txt
+    wildcards: sample=SRR1039522
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=180, mem_mb=4000, mem=4 GB, mem_mib=3815
+Activating conda environment: .snakemake/conda/41d241b1abe0dae0a0db20e5c06bd54f_
+Select jobs to execute...
+[Sat Nov 21 20:56:30 2026]
+Finished jobid: 55 (Rule: rseqc_insert_size)
+1 of 47 steps (2%) done
+Execute 1 jobs...
+
+[Sat Nov 21 20:56:30 2026]
+localrule rseqc_strandedness:
+    input: results/aligned/SRR1039522.bam, results/reference/genes.bed12
+    output: results/rseqc/SRR1039522/SRR1039522.infer_experiment.txt
+    log: results/logs/rseqc/SRR1039522.infer_experiment.log
+    jobid: 52
+    reason: Missing output files: results/rseqc/SRR1039522/SRR1039522.infer_experiment.txt
+    wildcards: sample=SRR1039522
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=180, mem_mb=4000, mem=4 GB, mem_mib=3815
+Activating conda environment: .snakemake/conda/41d241b1abe0dae0a0db20e5c06bd54f_
+Select jobs to execute...
+[Sat Nov 21 20:56:35 2026]
+Finished jobid: 52 (Rule: rseqc_strandedness)
+2 of 47 steps (4%) done
+[Sat Nov 21 20:56:43 2026]
+Finished jobid: 10 (Rule: fastqc_trimmed)
+3 of 47 steps (6%) done
+Execute 1 jobs...
+
+[Sat Nov 21 20:56:43 2026]
+localrule fastqc_raw:
+    input: sequence/fastq/SRR1039508_2.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039508_R2_fastqc.html, results/qc/fastqc_raw/SRR1039508_R2_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039508_R2.log
+    jobid: 3
+    reason: Missing output files: results/qc/fastqc_raw/SRR1039508_R2_fastqc.zip; Code has changed since last execution
+    wildcards: sample=SRR1039508, mate=2
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+[Sat Nov 21 20:56:55 2026]
+Finished jobid: 8 (Rule: fastqc_raw)
+4 of 47 steps (9%) done
+Execute 1 jobs...
+
+[Sat Nov 21 20:56:55 2026]
+localrule fastqc_trimmed:
+    input: results/trimmed/SRR1039522_R1.fastq.gz
+    output: results/qc/fastqc_trimmed/SRR1039522_R1_fastqc.html, results/qc/fastqc_trimmed/SRR1039522_R1_fastqc.zip
+    log: results/logs/fastqc_trimmed/SRR1039522_R1.log
+    jobid: 19
+    reason: Missing output files: results/qc/fastqc_trimmed/SRR1039522_R1_fastqc.zip; Code has changed since last execution
+    wildcards: sample=SRR1039522, mate=1
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+[Sat Nov 21 20:57:59 2026]
+Finished jobid: 3 (Rule: fastqc_raw)
+5 of 47 steps (11%) done
+Execute 1 jobs...
+
+[Sat Nov 21 20:57:59 2026]
+localrule fastqc_raw:
+    input: sequence/fastq/SRR1039517_2.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039517_R2_fastqc.html, results/qc/fastqc_raw/SRR1039517_R2_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039517_R2.log
+    jobid: 5
+    reason: Missing output files: results/qc/fastqc_raw/SRR1039517_R2_fastqc.zip; Code has changed since last execution
+    wildcards: sample=SRR1039517, mate=2
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+[Sat Nov 21 20:58:22 2026]
+Finished jobid: 19 (Rule: fastqc_trimmed)
+6 of 47 steps (13%) done
+Execute 1 jobs...
+
+[Sat Nov 21 20:58:22 2026]
+localrule fastqc_trimmed:
+    input: results/trimmed/SRR1039517_R1.fastq.gz
+    output: results/qc/fastqc_trimmed/SRR1039517_R1_fastqc.html, results/qc/fastqc_trimmed/SRR1039517_R1_fastqc.zip
+    log: results/logs/fastqc_trimmed/SRR1039517_R1.log
+    jobid: 13
+    reason: Missing output files: results/qc/fastqc_trimmed/SRR1039517_R1_fastqc.zip; Code has changed since last execution
+    wildcards: sample=SRR1039517, mate=1
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+[Sat Nov 21 20:59:21 2026]
+Finished jobid: 30 (Rule: rseqc_bam_stat)
+7 of 47 steps (15%) done
+Execute 1 jobs...
+
+[Sat Nov 21 20:59:21 2026]
+localrule fastqc_raw:
+    input: sequence/fastq/SRR1039520_2.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039520_R2_fastqc.html, results/qc/fastqc_raw/SRR1039520_R2_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039520_R2.log
+    jobid: 7
+    reason: Missing output files: results/qc/fastqc_raw/SRR1039520_R2_fastqc.zip; Code has changed since last execution
+    wildcards: sample=SRR1039520, mate=2
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+[Sat Nov 21 20:59:50 2026]
+Finished jobid: 5 (Rule: fastqc_raw)
+8 of 47 steps (17%) done
+Execute 1 jobs...
+
+[Sat Nov 21 20:59:50 2026]
+localrule fastqc_trimmed:
+    input: results/trimmed/SRR1039508_R2.fastq.gz
+    output: results/qc/fastqc_trimmed/SRR1039508_R2_fastqc.html, results/qc/fastqc_trimmed/SRR1039508_R2_fastqc.zip
+    log: results/logs/fastqc_trimmed/SRR1039508_R2.log
+    jobid: 12
+    reason: Missing output files: results/qc/fastqc_trimmed/SRR1039508_R2_fastqc.zip; Code has changed since last execution
+    wildcards: sample=SRR1039508, mate=2
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+[Sat Nov 21 21:00:07 2026]
+Finished jobid: 13 (Rule: fastqc_trimmed)
+9 of 47 steps (19%) done
+Execute 1 jobs...
+
+[Sat Nov 21 21:00:07 2026]
+localrule fastqc_raw:
+    input: sequence/fastq/SRR1039522_2.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039522_R2_fastqc.html, results/qc/fastqc_raw/SRR1039522_R2_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039522_R2.log
+    jobid: 9
+    reason: Missing output files: results/qc/fastqc_raw/SRR1039522_R2_fastqc.zip; Code has changed since last execution
+    wildcards: sample=SRR1039522, mate=2
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+[Sat Nov 21 21:00:27 2026]
+Finished jobid: 7 (Rule: fastqc_raw)
+10 of 47 steps (21%) done
+Execute 1 jobs...
+
+[Sat Nov 21 21:00:27 2026]
+localrule fastqc_raw:
+    input: sequence/fastq/SRR1039520_1.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039520_R1_fastqc.html, results/qc/fastqc_raw/SRR1039520_R1_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039520_R1.log
+    jobid: 6
+    reason: Missing output files: results/qc/fastqc_raw/SRR1039520_R1_fastqc.zip; Code has changed since last execution
+    wildcards: sample=SRR1039520, mate=1
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+[Sat Nov 21 21:00:58 2026]
+Finished jobid: 53 (Rule: rseqc_read_distribution)
+11 of 47 steps (23%) done
+[Sat Nov 21 21:01:03 2026]
+Finished jobid: 12 (Rule: fastqc_trimmed)
+12 of 47 steps (26%) done
+Execute 1 jobs...
+
+[Sat Nov 21 21:01:03 2026]
+localrule fastqc_raw:
+    input: sequence/fastq/SRR1039517_1.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039517_R1_fastqc.html, results/qc/fastqc_raw/SRR1039517_R1_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039517_R1.log
+    jobid: 4
+    reason: Missing output files: results/qc/fastqc_raw/SRR1039517_R1_fastqc.zip; Code has changed since last execution
+    wildcards: sample=SRR1039517, mate=1
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+[Sat Nov 21 21:01:37 2026]
+Finished jobid: 6 (Rule: fastqc_raw)
+13 of 47 steps (28%) done
+Execute 1 jobs...
+
+[Sat Nov 21 21:01:37 2026]
+localrule fastqc_raw:
+    input: sequence/fastq/SRR1039508_1.fastq.gz
+    output: results/qc/fastqc_raw/SRR1039508_R1_fastqc.html, results/qc/fastqc_raw/SRR1039508_R1_fastqc.zip
+    log: results/logs/fastqc_raw/SRR1039508_R1.log
+    jobid: 2
+    reason: Missing output files: results/qc/fastqc_raw/SRR1039508_R1_fastqc.zip; Code has changed since last execution
+    wildcards: sample=SRR1039508, mate=1
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+[Sat Nov 21 21:01:38 2026]
+Finished jobid: 9 (Rule: fastqc_raw)
+14 of 47 steps (30%) done
+Execute 1 jobs...
+
+[Sat Nov 21 21:01:38 2026]
+localrule fastqc_trimmed:
+    input: results/trimmed/SRR1039517_R2.fastq.gz
+    output: results/qc/fastqc_trimmed/SRR1039517_R2_fastqc.html, results/qc/fastqc_trimmed/SRR1039517_R2_fastqc.zip
+    log: results/logs/fastqc_trimmed/SRR1039517_R2.log
+    jobid: 15
+    reason: Missing output files: results/qc/fastqc_trimmed/SRR1039517_R2_fastqc.zip; Code has changed since last execution
+    wildcards: sample=SRR1039517, mate=2
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+[Sat Nov 21 21:02:56 2026]
+Finished jobid: 2 (Rule: fastqc_raw)
+15 of 47 steps (32%) done
+Execute 1 jobs...
+
+[Sat Nov 21 21:02:56 2026]
+localrule fastqc_trimmed:
+    input: results/trimmed/SRR1039522_R2.fastq.gz
+    output: results/qc/fastqc_trimmed/SRR1039522_R2_fastqc.html, results/qc/fastqc_trimmed/SRR1039522_R2_fastqc.zip
+    log: results/logs/fastqc_trimmed/SRR1039522_R2.log
+    jobid: 21
+    reason: Missing output files: results/qc/fastqc_trimmed/SRR1039522_R2_fastqc.zip; Code has changed since last execution
+    wildcards: sample=SRR1039522, mate=2
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+[Sat Nov 21 21:03:01 2026]
+Finished jobid: 4 (Rule: fastqc_raw)
+16 of 47 steps (34%) done
+[Sat Nov 21 21:03:36 2026]
+Finished jobid: 15 (Rule: fastqc_trimmed)
+17 of 47 steps (36%) done
+Execute 1 jobs...
+
+[Sat Nov 21 21:03:36 2026]
+localrule trim:
+    input: sequence/fastq/SRR1039520_1.fastq.gz, sequence/fastq/SRR1039520_2.fastq.gz
+    output: results/trimmed/SRR1039520_R1.fastq.gz, results/trimmed/SRR1039520_R2.fastq.gz, results/qc/fastp/SRR1039520.html, results/qc/fastp/SRR1039520.json
+    log: results/logs/fastp/SRR1039520.log
+    jobid: 17
+    reason: Missing output files: results/trimmed/SRR1039520_R1.fastq.gz, results/trimmed/SRR1039520_R2.fastq.gz, results/qc/fastp/SRR1039520.json
+    wildcards: sample=SRR1039520
+    threads: 4
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=120, mem_mb=4000, mem=4 GB, mem_mib=3815
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+[Sat Nov 21 21:04:31 2026]
+Finished jobid: 21 (Rule: fastqc_trimmed)
+18 of 47 steps (38%) done
+[Sat Nov 21 21:05:06 2026]
+Finished jobid: 17 (Rule: trim)
+19 of 47 steps (40%) done
+Execute 2 jobs...
+
+[Sat Nov 21 21:05:06 2026]
+localrule fastqc_trimmed:
+    input: results/trimmed/SRR1039520_R2.fastq.gz
+    output: results/qc/fastqc_trimmed/SRR1039520_R2_fastqc.html, results/qc/fastqc_trimmed/SRR1039520_R2_fastqc.zip
+    log: results/logs/fastqc_trimmed/SRR1039520_R2.log
+    jobid: 18
+    reason: Missing output files: results/qc/fastqc_trimmed/SRR1039520_R2_fastqc.zip; Input files updated by another job: results/trimmed/SRR1039520_R2.fastq.gz
+    wildcards: sample=SRR1039520, mate=2
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+
+[Sat Nov 21 21:05:06 2026]
+localrule kallisto_quant:
+    input: results/reference/kallisto.idx, results/trimmed/SRR1039520_R1.fastq.gz, results/trimmed/SRR1039520_R2.fastq.gz
+    output: results/kallisto/SRR1039520/abundance.tsv, results/kallisto/SRR1039520/run_info.json
+    log: results/logs/kallisto/SRR1039520.log
+    jobid: 36
+    reason: Missing output files: results/kallisto/SRR1039520/abundance.tsv, results/kallisto/SRR1039520/run_info.json; Input files updated by another job: results/trimmed/SRR1039520_R1.fastq.gz, results/trimmed/SRR1039520_R2.fastq.gz
+    wildcards: sample=SRR1039520
+    threads: 4
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=120, mem_mb=8000, mem=8 GB, mem_mib=7630
+Activating conda environment: .snakemake/conda/a04bbd7a61a1a1c0a81b259b10a6a1bf_
+Select jobs to execute...
+[Sat Nov 21 21:06:19 2026]
+Finished jobid: 18 (Rule: fastqc_trimmed)
+20 of 47 steps (43%) done
+Execute 1 jobs...
+
+[Sat Nov 21 21:06:19 2026]
+localrule fastqc_trimmed:
+    input: results/trimmed/SRR1039520_R1.fastq.gz
+    output: results/qc/fastqc_trimmed/SRR1039520_R1_fastqc.html, results/qc/fastqc_trimmed/SRR1039520_R1_fastqc.zip
+    log: results/logs/fastqc_trimmed/SRR1039520_R1.log
+    jobid: 16
+    reason: Missing output files: results/qc/fastqc_trimmed/SRR1039520_R1_fastqc.zip; Input files updated by another job: results/trimmed/SRR1039520_R1.fastq.gz
+    wildcards: sample=SRR1039520, mate=1
+    threads: 2
+    resources: tmpdir=/tmp/slurm-emzd0613-254536, runtime=60, mem_mb=2000, mem=2 GB, mem_mib=1908
+Activating conda environment: .snakemake/conda/9d9ac449c242f0ede2aa7eed77b8b5b1_
+Select jobs to execute...
+[Sat Nov 21 21:07:27 2026]
+Finished jobid: 16 (Rule: fastqc_trimmed)
+21 of 47 steps (45%) done
+[Sat Nov 21 21:12:19 2026]
+Finished jobid: 36 (Rule: kallisto_quant)
+22 of 47 steps (47%) done
+[2026-11-22T00:00:53.057] error: *** JOB 254536 ON node-24 CANCELLED AT 2026-11-22T00:00:53 DUE to SIGNAL Terminated ***

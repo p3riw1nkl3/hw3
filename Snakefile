@@ -232,7 +232,7 @@ rule rseqc_read_distribution:
 
 rule rseqc_genebody_coverage:
     input:  bam=OUT + "/aligned/{sample}.bam", bai=OUT + "/aligned/{sample}.bam.bai",
-            bed=REF + "/genes.bed12"
+            bed=REF + "/genes.sample.bed12"
     output: OUT + "/rseqc/{sample}/{sample}.geneBodyCoverage.txt"
     params: prefix=OUT + "/rseqc/{sample}/{sample}"
     log:    OUT + "/logs/rseqc/{sample}.geneBodyCoverage.log"
