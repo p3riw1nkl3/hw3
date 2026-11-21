@@ -10,23 +10,22 @@ MEM    = config["mem_mb"]
 RT     = config["runtime_min"]
 PRM    = config["params"]
 GENOME = config["genome_fasta"]
-GTF    = config["gtf"]
 REF    = OUT + "/reference"
 
 
 ANNOT = config["annotation"]
-if config.get("annotation_format", "gtf").lower() in ("gff", "gff3"):
-    GTF = REF + "/annotation.gtf"
+ANNOT_IS_GFF = config.get("annotation_format", "gtf").lower() in ("gff", "gff3")
+GTF = REF + "/annotation.gtf" if ANNOT_IS_GFF else ANNOT
 
-    rule gff_to_gtf:
-        input:  ANNOT
-        output: GTF
-        log:    OUT + "/logs/gff_to_gtf.log"
-        resources: mem_mb=MEM["small"], runtime=RT["small"]
-        conda:  "envs/kallisto.yaml"          # čia yra gffread
-        shell:  "gffread {input} -T -o {output} > {log} 2>&1"
-else:
-    GTF = ANNOT
+
+rule gff_to_gtf:
+    input:  ANNOT
+    output: REF + "/annotation.gtf"
+    log:    OUT + "/logs/gff_to_gtf.log"
+    resources: mem_mb=MEM["small"], runtime=RT["small"]
+    conda:  "envs/kallisto.yaml"      
+    shell:
+        "gffread {input} -T -o {output} > {log} 2>&1"
 
 # samples from table
 samples = pd.read_csv(config["samples"], sep="\t", dtype=str).set_index("sample", drop=False)
@@ -45,6 +44,7 @@ RSEQC_KINDS = ["bam_stat", "infer_experiment", "read_distribution",
 
 # final result
 rule all:
+    default_target: True    
     input:
         OUT + "/qc/multiqc/multiqc_report.html",
         OUT + "/counts/featurecounts.txt",
@@ -66,11 +66,10 @@ rule fastqc_raw:
     resources: mem_mb=MEM["fastqc"], runtime=RT["fastqc"]
     conda:  "envs/qc.yaml"
     shell:
-    
         """
         tmp=$(mktemp -d)
         ln -s "$(readlink -f {input})" "$tmp/{wildcards.sample}_R{wildcards.mate}.fastq.gz"
-        fastqc -t {threads} -o {params.outdir} "$tmp/{wildcards.sample}_R{wildcards.mate}.fastq.gz" > {log} 2>&1
+        fastqc -t {threads} --outdir {params.outdir} "$tmp/{wildcards.sample}_R{wildcards.mate}.fastq.gz" > {log} 2>&1
         rm -rf "$tmp"
         """
 
@@ -103,7 +102,7 @@ rule fastqc_trimmed:
     threads: THR["fastqc"]
     resources: mem_mb=MEM["fastqc"], runtime=RT["fastqc"]
     conda:  "envs/qc.yaml"
-    shell:  "fastqc -t {threads} -o {params.outdir} {input} > {log} 2>&1"
+    shell:  "fastqc -t {threads} --outdir {params.outdir} {input} > {log} 2>&1"
 
 
 # alignment based quantification
@@ -301,4 +300,11 @@ rule multiqc:
     resources: mem_mb=MEM["small"], runtime=RT["small"]
     conda:  "envs/qc.yaml"
     shell:  "multiqc -f -o {params.outdir} -n multiqc_report.html {params.dirs} > {log} 2>&1"
+
+rule bed12_sample:
+    input:  REF + "/genes.bed12"
+    output: REF + "/genes.sample.bed12"
+    shell:  "awk 'NR % 65 == 0' {input} > {output}"
+
+
 

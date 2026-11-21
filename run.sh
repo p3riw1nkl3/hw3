@@ -5,8 +5,10 @@
 #SBATCH -t 12:00:00
 #SBATCH -o logs/slurm_%j.out
 
-source ~/miniforge3/etc/profile.d/conda.sh
-conda activate snakemake
+source /scratch/lustre/home/emzd0613/miniconda3/etc/profile.d/conda.sh
+conda activate snakemake313
+
+cd /scratch/lustre/home/emzd0613/hw3
 
 snakemake --use-conda --cores 8 --resources mem_mb=32000 \
   --keep-going --rerun-incomplete
