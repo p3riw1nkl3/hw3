@@ -1,0 +1,9 @@
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - rseqc
+  - r-base  
+  - ucsc-gtftogenepred
+  - ucsc-genepredtobed
+
