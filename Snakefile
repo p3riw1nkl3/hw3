@@ -13,7 +13,22 @@ GENOME = config["genome_fasta"]
 GTF    = config["gtf"]
 REF    = OUT + "/reference"
 
-# ---- mėginiai iš lentelės (sample, fq1, fq2) ----
+
+ANNOT = config["annotation"]
+if config.get("annotation_format", "gtf").lower() in ("gff", "gff3"):
+    GTF = REF + "/annotation.gtf"
+
+    rule gff_to_gtf:
+        input:  ANNOT
+        output: GTF
+        log:    OUT + "/logs/gff_to_gtf.log"
+        resources: mem_mb=MEM["small"], runtime=RT["small"]
+        conda:  "envs/kallisto.yaml"          # čia yra gffread
+        shell:  "gffread {input} -T -o {output} > {log} 2>&1"
+else:
+    GTF = ANNOT
+
+# samples from table
 samples = pd.read_csv(config["samples"], sep="\t", dtype=str).set_index("sample", drop=False)
 SAMPLES = samples.index.tolist()
 
@@ -51,7 +66,7 @@ rule fastqc_raw:
     resources: mem_mb=MEM["fastqc"], runtime=RT["fastqc"]
     conda:  "envs/qc.yaml"
     shell:
-        # nuoroda suvienodina failo vardą, kad išvesties pavadinimai nepriklausytų nuo originalaus kelio
+    
         """
         tmp=$(mktemp -d)
         ln -s "$(readlink -f {input})" "$tmp/{wildcards.sample}_R{wildcards.mate}.fastq.gz"

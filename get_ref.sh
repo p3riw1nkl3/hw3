@@ -7,7 +7,7 @@
 set -euxo pipefail
 
 base=https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_50
-
+cd reference
 
 
 wget -c $base/GRCh38.primary_assembly.genome.fa.gz
