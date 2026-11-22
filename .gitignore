@@ -3,6 +3,11 @@ reference/
 fastq/
 data/
 results/
+results/aligned/
+results/trimmed/
+results/reference/
+.snakemake/
+logs/
 *.fa
 *.fa.gz
 *.fna
