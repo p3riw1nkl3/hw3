@@ -1,0 +1,51 @@
+
+samples: config/samples.tsv   
+outdir: results
+
+genome_fasta: reference/GRCh38.primary_assembly.genome.fa
+annotation: reference/gencode.v50.primary_assembly.annotation.gff3
+annotation_format: gff3 
+
+threads:
+  fastqc: 2
+  trim: 4
+  hisat2_index: 8
+  align: 8
+  featurecounts: 8
+  kallisto: 4
+  deeptools: 8
+
+mem_mb:                 
+  small: 4000
+  fastqc: 2000
+  trim: 4000
+  hisat2_index: 16000         
+  align: 12000
+  featurecounts: 8000
+  kallisto_index: 8000
+  kallisto: 8000
+  rseqc: 4000
+  deeptools: 8000
+
+runtime_min:                       # minutės
+  small: 60
+  fastqc: 60
+  trim: 120
+  hisat2_index: 240
+  align: 240
+  featurecounts: 120
+  kallisto_index: 60
+  kallisto: 120
+  rseqc: 180
+  deeptools: 120
+
+params:
+  fastp_extra: "-q 20 -l 30"
+  hisat2_extra: ""                 # stranded bibliotekoms pvz. "--rna-strandness RF"
+  samtools_sort_threads: 4
+  featurecounts_strand: 0          # 0 nestrand., 1 stranded, 2 reverse (žr. RSeQC infer_experiment)
+  featurecounts_feature: exon
+  featurecounts_attribute: gene_id
+  kallisto_extra: ""               # stranded: "--rf-stranded" arba "--fr-stranded"
+  corr_method: spearman
+
