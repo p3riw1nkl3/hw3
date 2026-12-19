@@ -41,7 +41,7 @@ runtime_min:                       # minutės
 
 params:
   fastp_extra: "-q 20 -l 30"
-  hisat2_extra: ""                 # stranded bibliotekoms pvz. "--rna-strandness RF"
+  hisat2_extra: "--new-summary"                 # stranded bibliotekoms pvz. "--rna-strandness RF"
   samtools_sort_threads: 4
   featurecounts_strand: 0          # 0 nestrand., 1 stranded, 2 reverse (žr. RSeQC infer_experiment)
   featurecounts_feature: exon

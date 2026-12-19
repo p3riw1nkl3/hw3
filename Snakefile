@@ -12,22 +12,19 @@ PRM    = config["params"]
 GENOME = config["genome_fasta"]
 REF    = OUT + "/reference"
 
-
 ANNOT = config["annotation"]
 ANNOT_IS_GFF = config.get("annotation_format", "gtf").lower() in ("gff", "gff3")
 GTF = REF + "/annotation.gtf" if ANNOT_IS_GFF else ANNOT
-
 
 rule gff_to_gtf:
     input:  ANNOT
     output: REF + "/annotation.gtf"
     log:    OUT + "/logs/gff_to_gtf.log"
     resources: mem_mb=MEM["small"], runtime=RT["small"]
-    conda:  "envs/kallisto.yaml"      
-    shell:
-        "gffread {input} -T -o {output} > {log} 2>&1"
+    conda:  "envs/kallisto.yaml"
+    shell:  "gffread {input} -T -o {output} > {log} 2>&1"
 
-# samples from table
+# ---- mėginiai iš lentelės (sample, fq1, fq2) ----
 samples = pd.read_csv(config["samples"], sep="\t", dtype=str).set_index("sample", drop=False)
 SAMPLES = samples.index.tolist()
 
@@ -44,7 +41,7 @@ RSEQC_KINDS = ["bam_stat", "infer_experiment", "read_distribution",
 
 # final result
 rule all:
-    default_target: True    
+    default_target: True
     input:
         OUT + "/qc/multiqc/multiqc_report.html",
         OUT + "/counts/featurecounts.txt",
@@ -66,6 +63,7 @@ rule fastqc_raw:
     resources: mem_mb=MEM["fastqc"], runtime=RT["fastqc"]
     conda:  "envs/qc.yaml"
     shell:
+        # nuoroda suvienodina failo vardą, kad išvesties pavadinimai nepriklausytų nuo originalaus kelio
         """
         tmp=$(mktemp -d)
         ln -s "$(readlink -f {input})" "$tmp/{wildcards.sample}_R{wildcards.mate}.fastq.gz"
@@ -206,6 +204,7 @@ rule bed12:
     shell:
         "(gtfToGenePred {input} {params.gp} && genePredToBed {params.gp} {output}) > {log} 2>&1"
 
+
 rule rseqc_bam_stat:
     input:  OUT + "/aligned/{sample}.bam"
     output: OUT + "/rseqc/{sample}/{sample}.bam_stat.txt"
@@ -250,13 +249,15 @@ rule rseqc_insert_size:
     shell:  "inner_distance.py -r {input.bed} -i {input.bam} -o {params.prefix} > {log} 2>&1"
 
 rule deeptools_summary:
-    input:  expand(OUT + "/aligned/{sample}.bam", sample=SAMPLES)
+    input:
+        bams=expand(OUT + "/aligned/{sample}.bam", sample=SAMPLES),
+        bais=expand(OUT + "/aligned/{sample}.bam.bai", sample=SAMPLES)
     output: OUT + "/deeptools/readcounts.npz"
     log:    OUT + "/logs/deeptools_summary.log"
     threads: THR["deeptools"]
     resources: mem_mb=MEM["deeptools"], runtime=RT["deeptools"]
     conda:  "envs/deeptools.yaml"
-    shell:  "multiBamSummary bins -b {input} -o {output} -p {threads} > {log} 2>&1"
+    shell:  "multiBamSummary bins -b {input.bams} -o {output} -p {threads} > {log} 2>&1"
 
 rule deeptools_correlation:
     input:  OUT + "/deeptools/readcounts.npz"
@@ -287,24 +288,23 @@ rule multiqc:
         expand(OUT + "/qc/fastqc_trimmed/{sample}_R{mate}_fastqc.zip", sample=SAMPLES, mate=[1, 2]),
         expand(OUT + "/qc/fastp/{sample}.json", sample=SAMPLES),
         expand(OUT + "/logs/hisat2/{sample}.log", sample=SAMPLES),
-        expand(OUT + "/rseqc/{sample}/{sample}.bam_stat.txt", sample=SAMPLES),
+        expand(OUT + "/rseqc/{sample}/{sample}.{kind}.txt", sample=SAMPLES, kind=RSEQC_KINDS),
         expand(OUT + "/kallisto/{sample}/run_info.json", sample=SAMPLES),
-        OUT + "/counts/featurecounts.txt.summary"
+        OUT + "/counts/featurecounts.txt.summary",
+        cfg="config/multiqc.yaml"
     output: OUT + "/qc/multiqc/multiqc_report.html"
     params:
         outdir=OUT + "/qc/multiqc",
         dirs=" ".join(OUT + "/" + d for d in
                       ["qc/fastqc_raw", "qc/fastqc_trimmed", "qc/fastp", "logs/hisat2",
-                       "rseqc", "kallisto", "counts"])
+                       "rseqc", "logs/kallisto", "counts"])
     log:    OUT + "/logs/multiqc.log"
     resources: mem_mb=MEM["small"], runtime=RT["small"]
     conda:  "envs/qc.yaml"
-    shell:  "multiqc -f -o {params.outdir} -n multiqc_report.html {params.dirs} > {log} 2>&1"
+    shell:  "multiqc -f -c {input.cfg} -o {params.outdir} -n multiqc_report.html {params.dirs} > {log} 2>&1"
 
 rule bed12_sample:
     input:  REF + "/genes.bed12"
     output: REF + "/genes.sample.bed12"
     shell:  "awk 'NR % 65 == 0' {input} > {output}"
-
-
 
