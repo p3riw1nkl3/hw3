@@ -1,0 +1,437 @@
+---
+title: "hw4"
+output: html_document
+date: "2026-12-19"
+---
+Libraries and settings:
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+  library(tidyverse)
+  library(DESeq2)
+  library(tximport)
+  library(pheatmap)
+  library(ggrepel)
+  library(org.Hs.eg.db)
+  library(enrichplot)
+  library(msigdbr)
+  library(clusterProfiler)
+  library(txdbmaker)
+  library(GenomicFeatures)
+  library(apeglm)
+
+set.seed(123)
+select <- dplyr::select
+
+```
+**Aim.** 
+The aim was to connect 16 given and 8 generated from previous homework samples (4 samples and 2 methods) and to compare quantification methods used.
+
+### Provided count matrix
+```{r provided}
+provided <- read.delim("data/DEG_data_lung_V1.tsv", row.names = "GeneID", check.names = FALSE)
+dim(provided)
+```
+The provided count matrix contains gene-level raw counts for 16 samples. The samples come from 4 donors and there are 4 conditions: untreated, dexamethasone, albuterol and both dexamethasone and albuterol. There are `r nrow(provided)` genes identified by Entrez IDs.
+
+
+
+### Sample metadata (provided samples)
+
+Sample conditions were identified from GEO (GSE52778): patient and treatment were identified from the NCBI GSE52778 accession page.
+```{r sample-info}
+sample_info <- tribble(
+  ~sample_id, ~patient, ~treatment,
+  "GSM1275862", "N61311", "untreated",
+  "GSM1275863", "N61311", "Dex",
+  "GSM1275864", "N61311", "Alb",
+  "GSM1275865", "N61311", "Dex_Alb",
+  "GSM1275866", "N052611", "untreated",
+  "GSM1275867", "N052611", "Dex",
+  "GSM1275868", "N052611", "Alb",
+  "GSM1275869", "N052611", "Dex_Alb",
+  "GSM1275870", "N080611", "untreated",
+  "GSM1275871", "N080611", "Dex",
+  "GSM1275872", "N080611", "Alb",
+  "GSM1275873", "N080611", "Dex_Alb",
+  "GSM1275874", "N061011", "untreated",
+  "GSM1275875", "N061011", "Dex",
+  "GSM1275876", "N061011", "Alb",
+  "GSM1275877", "N061011", "Dex_Alb",
+)
+stopifnot(nrow(sample_info) == 16,
+          all(colnames(provided) %in% sample_info$sample_id))
+
+meta_provided <- sample_info[match(colnames(provided), sample_info$sample_id), ] %>%
+  mutate(method = "provided", biosample = sample_id)
+
+stopifnot(!anyNA(meta_provided$patient), !anyNA(meta_provided$treatment))
+table(meta_provided$patient, meta_provided$treatment)
+
+```
+### Own quantification (HW_3
+)
+[Aprašykite: 4 jūsų mėginiai, featureCounts parametrai, Kallisto parametrai, naudota anotacija (GTF versija).]
+
+Four of the samples (GSM1275862, GSM1275871, GSM1275874 and GSM1275876) were quantified independently in the previous homework. Paired-end reads were first trimmed with ----- and then processed using two aproaches.
+
+Alignment-based (featureCounts). Trimmed reads were aligned to the human reference genome (GrCh38) with HISAT2. Gene level counts were obtained with featureCounts v2.1.1 using the command-line options `-p --countReadPairs` (paired-end reads counted as fragments), `-s0` (unstranded), `-t exon and -g gene_id` (exon features summarised per gene). The annotation was a GENCODE style GTF file. (`results/reference/annotation.gtf`).
+
+Alignment-free (Kallisto): Transcript abundances were estimated with Kallisto v0.52.0 (`kallisto quant`, index version 13, k-mer length 31, no bootstraps) on the trimmed paired-end reads, using an index built from the transcriptome of the same annotation (646,577 target sequences). Transcript-level estimates were summarised to gene level using `tximport`. The transcript-to-gene table was derived from the same GTF annotation, and the results were rounded to integers.
+
+```{r own-samples}
+my_samples <- tribble(
+  ~kallisto_dir, ~fc_col,        ~biosample,
+  "SRR1039508",     "results/aligned/SRR1039508.bam", "GSM1275862",
+  "SRR1039517",     "results/aligned/SRR1039517.bam", "GSM1275871",
+  "SRR1039520",     "results/aligned/SRR1039520.bam", "GSM1275874",
+  "SRR1039522",     "results/aligned/SRR1039522.bam", "GSM1275876"
+)
+stopifnot(all(my_samples$biosample %in% colnames(provided)))
+```
+
+```{r featurecounts}
+featurecounts_table <- read.table("counts/featureCounts.txt", header = TRUE, sep = "\t",
+                     comment.char = "#", row.names = 1, check.names = FALSE)
+colnames(featurecounts_table)
+fc_counts <- as.matrix(featurecounts_table[, my_samples$fc_col])
+rownames(fc_counts) <- sub("\\..*$", "", rownames(featurecounts_table))
+colnames(fc_counts) <- paste0(my_samples$biosample, "_featureCounts")
+```
+
+```{r kallisto}
+tx2gene <- read.csv("data/tx2gene.csv")
+tx2gene[] <- lapply(tx2gene, function(x) sub("\\..*$", "", x))
+
+files <- file.path("kallisto", my_samples$kallisto_dir, "abundance.tsv")
+names(files) <- my_samples$biosample
+stopifnot(all(file.exists(files)))
+
+kallisto_txi <- tximport(files, type = "kallisto", tx2gene = tx2gene, ignoreTxVersion = TRUE, dropInfReps = TRUE)
+kallisto_counts <- round(kallisto_txi$counts)
+colnames(kallisto_counts) <- paste0(my_samples$biosample, "_kallisto")
+
+```
+
+### Harmonising gene identifiers
+
+The provided matrix uses Entrez gene IDs, whereas previous data used Ensembl IDs. A conversion of the Ensembl gene IDs was done to transform them into Entrez gene IDs.
+```{r id-conversion}
+ensembl_to_entrez <- function(top_degs_vst) {
+  map <- AnnotationDbi::select(org.Hs.eg.db, keys = rownames(top_degs_vst),
+                               keytype = "ENSEMBL", columns = "ENTREZID")
+  map <- map[!is.na(map$ENTREZID), ]
+  map <- map[!(duplicated(map$ENSEMBL) | duplicated(map$ENSEMBL, fromLast = TRUE)), ]
+  m <- top_degs_vst[map$ENSEMBL, , drop = FALSE]
+  rowsum(m, group = map$ENTREZID)
+}
+
+fc_counts       <- ensembl_to_entrez(fc_counts)
+kallisto_counts <- ensembl_to_entrez(kallisto_counts)
+```
+
+The three data sources were merged into a single gene-level count matrix. The provided matrix contained `r nrow(provided)` genes and the featureCounts and Kallisto quantifications contained `r nrow(kallisto_counts)` genes respectively. Only the genes present in all three sources were retained. Final matrix includes the 16 provided samples and 8 previously generated profiles.
+```{r combine}
+common_genes <- Reduce(intersect, list(rownames(provided),
+                                       rownames(fc_counts),
+                                       rownames(kallisto_counts)))
+length(common_genes)
+
+all_counts <- cbind(provided[common_genes, ],
+                    fc_counts[common_genes, ],
+                    kallisto_counts[common_genes, ])
+stopifnot(ncol(all_counts) == 24)
+
+```
+
+A simple metadata table was created for all 24 profiles. `metadata/sample_metadata.csv`. It records the patient treatment and quantification method of each profile. For the previously generated profiles the patient and treatment were inherited from the corresponding provided sample.
+```{r meta}
+meta_own <- bind_rows(
+  my_samples %>% mutate(method = "featureCounts",
+                        sample_id = paste0(biosample, "_featureCounts")),
+  my_samples %>% mutate(method = "kallisto",
+                        sample_id = paste0(biosample, "_kallisto"))
+) %>%
+  left_join(meta_provided %>% select(biosample, patient, treatment), by = "biosample") %>%
+  select(sample_id, patient, treatment, method, biosample)
+
+meta_all <- bind_rows(meta_provided, meta_own) %>%
+  mutate(method    = factor(method, levels = c("provided", "featureCounts", "kallisto")),
+         patient   = factor(patient),
+         treatment = factor(treatment)) %>%
+  as.data.frame()
+rownames(meta_all) <- meta_all$sample_id
+stopifnot(identical(meta_all$sample_id, colnames(all_counts)))
+
+dir.create("metadata", showWarnings = FALSE)
+write.csv(meta_all, "metadata/sample_metadata.csv", row.names = FALSE)
+
+```
+
+
+## 1.2 Agreement between quantification methods
+
+
+To assess how consistent the gene counts are between quantification aproaches, provided counts were compared with the previously done featureCounts and Kallisto counts. Three complementary metrics were used. Library size shows whether the methods assign a similar number of reads to genes. Large differences would show differences in how reads are counted. Number of expressed genes shows whether the methods detect a similar set of genes. Per-sample agreement for the same sample, measured by the Pearson correlation of log2(count+1), the spearman correlation of raw counts and the overlap of 100 of the most expressed genes. These correlations show how well the methods agree across the whole range.
+
+Library size: featureCounts is consistently lower than the other two, beacause it counts only the reads that overlap with the exons, while Kallisto includes all pseudoaligned reads. 3 Kallisto samples match with 3 of the given samples closely.
+
+Genes with 10 or more counts: A similar trend is also seen in this figure, where featureCounts is consistenly lower than the other two methods. 3 Kallisto results are a close match with 3 of the given samples.
+
+```{r qc_metrics, echo=FALSE}
+qc_metrics <- meta_all %>%
+  mutate(lib_size  = colSums(all_counts),
+         n_expr_10 = colSums(all_counts >= 10))
+
+# library size
+ggplot(qc_metrics, aes(sample_id, lib_size / 1e6, fill = method)) +
+  geom_col() +
+  labs(title = "Library size by sample and quantification method",
+       x = "Sample", y = "Total gene-level counts (millions)", fill = "Method") +
+  theme_bw() + theme(axis.text.x = element_text(angle = 90, hjust = 1))
+
+# expressed gene count
+ggplot(qc_metrics, aes(sample_id, n_expr_10, fill = method)) +
+  geom_col() +
+  labs(title = "Number of genes with >= 10 counts",
+       x = "Sample", y = "Number of genes", fill = "Method") +
+  theme_bw() + theme(axis.text.x = element_text(angle = 90, hjust = 1))
+```
+
+The library sizes differed between quantification methods were expected, because featureCounts, in the setting used, did not assign ambiguous reads, whereas Kallisto assigns all pseudoaligned reads, including multi-mapping reads.
+The number of genes with atleast 10 counts likely differs because of library sizes. Additionaly differences may also result from different annotations and the conversion of gene IDs from Ensembl to Entrez, where genes without a unique Entrez match would be excluded.
+
+### Agreement for the same biological samples
+```{r echo=FALSE}
+log_counts <- log2(all_counts + 1)
+
+pair_stats <- map_dfr(my_samples$biosample, function(b) {
+  ref <- b                                    # given sample colname
+  map_dfr(c("featureCounts", "kallisto"), function(m) {
+    s <- paste0(b, "_", m)
+    top_ref <- rownames(all_counts)[order(all_counts[, b], decreasing = TRUE)][1:100]
+    top_s   <- rownames(all_counts)[order(all_counts[, s], decreasing = TRUE)][1:100]
+    tibble(biosample = b, method = m,
+           pearson_log  = cor(log_counts[, b], log_counts[, s]),
+           spearman     = cor(all_counts[, b], all_counts[, s], method = "spearman"),
+           top100_overlap = length(intersect(top_ref, top_s)))
+  })
+})
+pair_stats
+
+scatter_data <- map_dfr(my_samples$biosample, function(b) {
+  map_dfr(c("featureCounts", "kallisto"), function(m) {
+    tibble(biosample = b, method = m,
+           provided = log_counts[, b], mine = log_counts[, paste0(b, "_", m)])
+  })
+})
+ggplot(scatter_data, aes(provided, mine)) +
+  geom_point(alpha = 0.15, size = 0.4) +
+  geom_abline(colour = "red") +
+  facet_grid(method ~ biosample) +
+  labs(title = "Provided vs own quantification (same biological samples)",
+       x = "log2(provided count + 1)", y = "log2(own count + 1)") +
+  theme_bw()
+
+```
+
+The table and figure compare the provided counts with previous counts for the same 4 biological samples. The Pearson correlation of log2(count + 1) between the provided counts and featureCounts ranged from 0.958 to 0.961, and between the provided counts and Kallisto from 0.969 to 0.971. The Spearman correlation of raw counts was 0.951–0.955 for featureCounts and 0.950–0.953 for Kallisto. Kallisto therefore agreed slightly better with the provided data on the log scale, while the rank agreement was practically identical, and the results were consistent across all 4 samples. Provided counts and Kallisto had a somewhat higher overlap of expressed genes (93-96) compared to provided counts and featureCounts (88-91).
+The scatter plots show tat counts lie close to the identity line for genes with moderate and high expression. Deviations are concentrated among lowly expressed genes (log2(count + 1) below about 5), where many genes have a count of zero to a few reads. Sample GSM1275874 showed the widest spread in the scatter plots, although its correlations are similar to other samples.
+
+## 1.3 Normalization, sample correlations and pca_result
+Genes with fewer than 10 total counts were removed, and counts were transformed with the variance stabilizing transformation (`vst`, `blind = TRUE`). Raw counts are not suitable for correlation analyisi and PCA for two reasons. Firstly the depend on sequencing depth, so samples with larger libraries would appear different because they contain more reads. Second, the RNA-seq count variance increases with the mean, highly expressed genes, so they would dominate the correlations and the principal components. 
+```{r vst}
+keep <- rowSums(all_counts) >= 10
+dds_all_samples <- DESeqDataSetFromMatrix(countData = all_counts[keep, ],
+                                  colData   = meta_all,
+                                  design    = ~ 1)
+vsd_all_samples <- vst(dds_all_samples, blind = TRUE)
+vst_mat <- assay(vsd_all_samples)
+
+```
+### Sample-to-sample correlation
+```{r correlation, echo=FALSE, fig.height=7}
+cor_mat <- cor(vst_mat, method = "pearson")
+annot <- meta_all[, c("treatment", "patient", "method")]
+pheatmap(cor_mat, annotation_col = annot, annotation_row = annot,
+         show_rownames = FALSE,
+         main = "Sample-to-sample Pearson correlation (VST)")
+
+```
+pca_result
+```{r pca_result, echo=FALSE}
+pca_result <- prcomp(t(vst_mat), center = TRUE, scale. = FALSE)
+percent_var <- round(100 * pca_result$sdev^2 / sum(pca_result$sdev^2), 1)
+pca_df <- bind_cols(meta_all, as.data.frame(pca_result$x[, 1:4]))
+
+ggplot(pca_df, aes(PC1, PC2, colour = treatment, shape = method, label = sample_id)) +
+  geom_point(size = 3) +
+  geom_text_repel(size = 2.5, show.legend = FALSE) +
+  labs(title = "PCA of VST-normalised counts, coloured by treatment",
+       x = paste0("PC1 (", percent_var[1], "% variance)"),
+       y = paste0("PC2 (", percent_var[2], "% variance)")) +
+  theme_bw()
+
+ggplot(pca_df, aes(PC1, PC2, colour = patient, shape = method)) +
+  geom_point(size = 3) +
+  labs(title = "PCA of VST-normalised counts, coloured by patient",
+       x = paste0("PC3 (", percent_var[1], "% variance)"),
+       y = paste0("PC4 (", percent_var[2], "% variance)")) +
+  theme_bw()
+
+data.frame(PC = factor(1:10), var = percent_var[1:10]) %>%
+  ggplot(aes(PC, var)) + geom_col() +
+  labs(title = "Variance explained by principal components",
+       x = "Principal component", y = "% variance") +
+  theme_bw()
+
+```
+
+#Interpretation
+In the correlation heatmap and in the PCA, samples grouped first by quantification. The 16 provided samples formed a cluster, and the featureCounts and Kallisto profiles formed two separate groups. The largest source of variation was the quantification pipeline, which dominated PC1. PC2 was dominated by treatment. This does not mean that treatment is ineffective. 
+PC1 explained about 45.7% and PC2 about 18% of the variance, which together amounts to about 64%. PC3 and PC4 explained a further 11% and 9%. The fall in percentages can also be seen in the variance explained by principal components figure.
+The 8 profiles from previous homework lie beyond the given samples along PC1 and PC3, but they shift together, which points to systematic effects instead of individual outliers.
+The pipeline has a clear systematic effect on the overall expression profile. The same sample did not lie in the same position when quantified with the three aproaches. Kallisto agreed better with the provided data than featureCounts. Because the relative order and spacing of the samples on PC2 were preserved across the methods, the differences are technical likely offsets.
+Based on the results, the data is of good quality and consistent. The independently quantified samples reproduce the expression profiles of the provided data (Pearson r approx = 0.96–0.97). Clustering by quantification does not indicate low data quality, instead annotation differences, read counting and ID conversion are shown.
+
+
+
+### Differential gene expression analysis
+## 2.1 Biological question and statistical model
+**Biological question.** Which genes change their expression in human airway smooth muscle cells after treatment with dexamethasone, compared with untreated cells?
+
+Only the untreated (control) and dexamethasone treated samples of the provided count matrix were used. The model was `~ treatment` with `untreated` as the reference level, so a positive log2 fold change means higher expression in dexamethasone treated cells. It is not accounted for differences between patients. The experiment is paired, as the cells of each of the four donors were measured both untreated and after dexamethasone treatment. Ignoring the pairing means that baseline differences between donors are not removed from the data and remain in the residual variance. This adds noise against which treatment is tested.
+```{r dex-data, message=FALSE, warning=FALSE}
+dex_label <- "Dex" 
+
+meta_dex <- meta_provided %>%
+  filter(treatment %in% c("untreated", dex_label)) %>%
+  as.data.frame()
+rownames(meta_dex) <- meta_dex$sample_id
+meta_dex$treatment <- factor(meta_dex$treatment, levels = c("untreated", dex_label))
+meta_dex$patient   <- factor(meta_dex$patient)
+
+counts_dex <- as.matrix(provided[, meta_dex$sample_id])
+stopifnot(ncol(counts_dex) == 8, identical(colnames(counts_dex), rownames(meta_dex)))
+table(meta_dex$treatment)
+```
+
+## DESeq2 analysis
+
+Genes with atleast 10 counts in 4 samples were kept. Differential expression was tested with the Wald test of DESeq2, and p-values were adjusted for multiple testing with the Benjamini-Hochberg method.
+```{r deseq, echo=FALSE}
+dds <- DESeqDataSetFromMatrix(countData = counts_dex,
+                              colData   = meta_dex,
+                              design    = ~ treatment)
+
+genes_kept <- rowSums(counts(dds) >= 10) >= 4
+dds <- dds[genes_kept, ]
+nrow(dds)          # how many genes left for analysis
+
+dds <- DESeq(dds)
+resultsNames(dds)
+
+
+# Results: dex against untreated
+res <- results(dds, contrast = c("treatment", dex_label, "untreated"), alpha = 0.05)
+summary(res)
+
+# Shrunken log2FC
+res_shr <- lfcShrink(dds, coef = resultsNames(dds)[2], type = "apeglm")
+
+```
+
+
+## 2.3 Definition of differentially expressed genes
+
+A gene with an adjusted p-value of below 0.05 andd the absolute shrunken log2 fold change is above 1, are called differentially expressed (DEG). P-value is adjusted to control the false discovery rate, as without adjusting, around 5% of genes would be called significant just by chance. The log2 fold threshold allows to avoid genes that have a too small of a change and would not have any biological importance. Shrunken fold changes are used to lessen the noise of lowly expressed genes.
+```{r deg-table, echo=FALSE}
+padj_cut <- 0.05
+lfc_cut  <- 1
+
+res_df <- as.data.frame(res) %>%
+  rownames_to_column("entrez") %>%
+  mutate(log2FC_shrunk = res_shr$log2FoldChange[match(entrez, rownames(res_shr))],
+         symbol = AnnotationDbi::mapIds(org.Hs.eg.db, keys = entrez, keytype = "ENTREZID",
+                                        column = "SYMBOL", multiVals = "first"))
+
+res_df <- res_df %>%
+  mutate(significant = !is.na(padj) & padj < padj_cut & abs(log2FC_shrunk) > lfc_cut,
+         direction = case_when(significant & log2FC_shrunk > 0 ~ "Up",
+                               significant & log2FC_shrunk < 0 ~ "Down",
+                               TRUE ~ "NS"))
+table(res_df$direction)       # how many up and down DEG
+```
+
+Of the `r sum(!is.na(res_df$padj))` tested genes, `r sum(res_df$direction == "Up")` were upregulated and `r sum(res_df$direction == "Down")` were downregulated by dexamethasone. `r round(100 * sum(res_df$direction == "Up") / sum(!is.na(res_df$padj)), 1)`% and `r round(100 * sum(res_df$direction == "Down") / sum(!is.na(res_df$padj)), 1)`% of the tested genes, respectively (`r round(100 * sum(res_df$direction != "NS") / sum(!is.na(res_df$padj)), 1)`% in total).
+
+## 2.4 Results and visualisation
+
+### Distribution of log2 fold changes
+
+```{r lfc-hist, echo=FALSE}
+ggplot(res_df, aes(log2FC_shrunk)) +
+  geom_histogram(bins = 60, fill = "grey60", colour = "white") +
+  geom_vline(xintercept = c(-lfc_cut, lfc_cut), linetype = "dashed", colour = "red") +
+  labs(title = "Distribution of shrunken log2 fold changes (dex vs control)",
+       x = "Shrunken log2 fold change", y = "Number of genes") +
+  theme_bw()
+```
+
+The distribution if log2 fold changes is centered at zero, showing that the expression of most genes was not affected by dexamethasone. The narrow peak is caused by the shrinking of the fold changes. The tails contain the genes with the strongest changes (upregulation, up to a log2 fold change of about 11) is longer than the left one (down to about −5). The threshold of +-1 is the red dashed line. 
+
+```{r MA-plot, echo=FALSE}
+plotMA(res_shr, ylim = c(-4, 4), main = "MA plot: dex vs control (apeglm shrinkage)")
+```
+
+The MA plot shows the shrunken log2 fold change as a function of the mean of normalised counts. Genes with an adjusted p-value below 0.1 (default) are shown in blue. Shrinkage compresses the fold changes of lowly expressed genes towards zero, so that the typical funnel shape at low counts is reduced.
+
+```{r volcano plot, echo=FALSE}
+top_lab <- res_df %>% filter(significant) %>% arrange(padj) %>% slice_head(n = 15)
+ggplot(res_df %>% filter(!is.na(padj)),
+       aes(log2FC_shrunk, -log10(padj), colour = direction)) +
+  geom_point(alpha = 0.5, size = 1) +
+  geom_vline(xintercept = c(-lfc_cut, lfc_cut), linetype = "dashed") +
+  geom_hline(yintercept = -log10(padj_cut), linetype = "dashed") +
+  geom_text_repel(data = top_lab, aes(label = symbol), size = 3, max.overlaps = 30,
+                  show.legend = FALSE) +
+  scale_colour_manual(values = c(Down = "steelblue", NS = "grey70", Up = "firebrick")) +
+  labs(title = "Volcano plot: dexamethasone vs control",
+       x = "Shrunken log2 fold change", y = "-log10(adjusted p-value)", colour = "Direction") +
+  theme_bw()
+```
+
+The volcano plot combines the effect size and its statistical support. Most DEGs are upregulated, such as SPARCL1, MT1X, STOM, PCH2, PER1, MT2A, DUSP1, NEXN, MAOA, SAMHD1. More significantly downregulated areas are ARHGEF2, SLC6A9 and KCTD12. The glucocorticoid-responsive genes DUSP1 and PER1 are among the top genes, as expected for dexamethasone treatment.
+
+```{r heatmap, echo=FALSE, fig.height=8}
+vsd_dex <- vst(dds, blind = FALSE)
+top_genes <- res_df %>% filter(significant) %>% arrange(padj) %>% slice_head(n = 40)
+top_degs_vst <- assay(vsd_dex)[top_genes$entrez, ]
+rownames(top_degs_vst) <- ifelse(is.na(top_genes$symbol), top_genes$entrez, top_genes$symbol)
+pheatmap(top_degs_vst, scale = "row",
+         annotation_col = as.data.frame(colData(dds)[, c("treatment", "patient")]),
+         main = "Top 40 DEGs (VST, row-scaled)")
+```
+
+The heatmap of the top 40 DEGs shows that the samples separate according to treatment. The untrated and the dexamethasone treated samples form two clearly separated clustrers and each cluster contains one sample from each of the donors. This figure also shows, that 
+
+```{r gene-plots, echo=FALSE}
+genes_of_interest <- c("DUSP1", "KLF15", "PER1")
+genes_of_interest <- res_df %>% filter(symbol %in% genes_of_interest)
+norm_counts <- counts(dds, normalized = TRUE)
+
+plot_df <- map_dfr(seq_len(nrow(genes_of_interest)), function(i) {
+  tibble(symbol = genes_of_interest$symbol[i],
+         expression = norm_counts[genes_of_interest$entrez[i], ],
+         sample_id = colnames(norm_counts)) %>%
+    left_join(meta_dex %>% select(sample_id, treatment, patient), by = "sample_id")
+})
+ggplot(plot_df, aes(treatment, expression, fill = treatment)) +
+  geom_boxplot(alpha = 0.5, outlier.shape = NA) +
+  geom_point(aes(shape = patient), size = 2.5, position = position_jitter(width = 0.08, height = 0)) +
+  facet_wrap(~ symbol, scales = "free_y") +
+  scale_y_log10() +
+  labs(title = "Expression of selected genes",
+       x = "Treatment", y = "Normalised counts (log10)", fill = "Treatment", shape = "Patient") +
+  theme_bw()
+```
+
