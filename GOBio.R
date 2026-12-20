@@ -108,10 +108,10 @@ dotplot(gsea_res, showCategory = 15, split = ".sign") +
   labs(title = "GSEA (Hallmark): positively vs negatively enriched sets")
 
 # Visualization 2: enrichment graph for two sets
-top_pos <- gsea_df %>% filter(NES > 0) %>% slice_max(NES, n = 1) %>% pull(ID)
-top_neg <- gsea_df %>% filter(NES < 0) %>% slice_min(NES, n = 1) %>% pull(ID)
-# TODO: arba nurodykite pats įdomius rinkinius, pvz. c("HALLMARK_TNFA_SIGNALING_VIA_NFKB", ...)
-gseaplot2(gsea_res, geneSetID = c(top_pos, top_neg), pvalue_table = TRUE,
+chosen_sets <- c("HALLMARK_ADIPOGENESIS",
+                 "HALLMARK_TNFA_SIGNALING_VIA_NFKB",
+                 "HALLMARK_E2F_TARGETS")
+gseaplot2(gsea_res, geneSetID = c(chosen_sets), pvalue_table = TRUE,
           title = "GSEA enrichment curves: top positive and negative sets")
 
 # Visualization 3: ridgeplot
