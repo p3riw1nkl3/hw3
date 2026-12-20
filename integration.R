@@ -1,4 +1,4 @@
-suppressPackageStartupMessages({
+
   library(tidyverse)
   library(DESeq2)
   library(tximport)
@@ -10,7 +10,8 @@ suppressPackageStartupMessages({
   library(clusterProfiler)
   library(txdbmaker)
   library(GenomicFeatures)
-})
+  library(apeglm)
+
 set.seed(123)
 select <- dplyr::select
 
@@ -83,7 +84,7 @@ fc_counts <- as.matrix(featurecounts_table[, my_samples$fc_col])
 rownames(fc_counts) <- sub("\\..*$", "", rownames(featurecounts_table))
 colnames(fc_counts) <- paste0(my_samples$biosample, "_featureCounts")
 
-# Kallisto per tximport
+# Kallisto through tximport
 tx2gene <- read.csv("data/tx2gene.csv")
 tx2gene[] <- lapply(tx2gene, function(x) sub("\\..*$", "", x))
 

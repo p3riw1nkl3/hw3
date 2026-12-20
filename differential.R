@@ -9,6 +9,7 @@
   library(clusterProfiler)
   library(txdbmaker)
   library(GenomicFeatures)
+  library(apeglm)
 
 set.seed(123)
 select <- dplyr::select

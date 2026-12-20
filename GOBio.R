@@ -9,6 +9,7 @@
   library(clusterProfiler)
   library(txdbmaker)
   library(GenomicFeatures)
+  library(apeglm)
 set.seed(123)
 select <- dplyr::select
 
@@ -145,3 +146,4 @@ compare_tbl
 intersect(sets_ora_up, sets_gsea_pos)
 setdiff(sets_gsea_pos, sets_ora_up)      # GSEA
 setdiff(sets_ora_up, sets_gsea_pos)      # ORA
+
